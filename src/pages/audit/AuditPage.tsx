@@ -1,3 +1,5 @@
+import \{ motion \} from 'framer-motion';
+import { PageTransition } from '@/shared/ui/motion/PageTransition';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { auditApi } from '@/entities/audit.api';
@@ -14,6 +16,7 @@ export function AuditPage() {
   });
 
   return (
+    <PageTransition>
     <div className="space-y-4">
       <h1 className="text-lg font-semibold text-gray-900">Auditoría</h1>
 
@@ -57,7 +60,7 @@ export function AuditPage() {
             <Button variant="secondary" size="sm" disabled={page >= data.totalPages - 1} onClick={() => setPage(p => p + 1)}>Siguiente</Button>
           </div>
         </div>
-      )}
-    </div>
+      )}    </div>
+    </PageTransition>
   );
 }

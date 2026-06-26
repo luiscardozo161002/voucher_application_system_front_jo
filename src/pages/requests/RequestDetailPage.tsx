@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Plus, Trash2, FileDown, Send, XCircle } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, FileDown, Printer, Send, XCircle, X } from 'lucide-react';
 import { requestApi } from '@/entities/request.api';
 import { supplierApi } from '@/entities/supplier.api';
 import { workerApi } from '@/entities/worker.api';
@@ -54,6 +54,21 @@ export function RequestDetailPage() {
   const [addItemOpen, setAddItemOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [issueOpen, setIssueOpen] = useState(false);
+
+  // Vista previa del PDF
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const pdfFrameRef = useRef<HTMLIFrameElement>(null);
+
+  // Cerrar vista previa con Escape
+  useEffect(() => {
+    if (!pdfUrl) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closePdfPreview();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [pdfUrl]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Settings para autorizadores
   const { data: settings } = useQuery({
@@ -124,14 +139,34 @@ export function RequestDetailPage() {
     onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Error'),
   });
 
-  async function downloadPdf() {
+  async function openPdfPreview() {
+    setPdfLoading(true);
     try {
       const blob = await requestApi.downloadPdf(id!);
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `solicitud-${request?.folioFormatted ?? id}.pdf`;
-      a.click(); URL.revokeObjectURL(url);
-    } catch { toast.error('Error al descargar el PDF'); }
+      setPdfUrl(url);
+    } catch {
+      toast.error('Error al cargar el PDF');
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
+  function closePdfPreview() {
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    setPdfUrl(null);
+  }
+
+  function savePdf() {
+    if (!pdfUrl) return;
+    const a = document.createElement('a');
+    a.href = pdfUrl;
+    a.download = `solicitud-${request?.folioFormatted ?? id}.pdf`;
+    a.click();
+  }
+
+  function printPdf() {
+    pdfFrameRef.current?.contentWindow?.print();
   }
 
   // ---- Pantalla: Nueva solicitud ----
@@ -245,6 +280,7 @@ export function RequestDetailPage() {
 
   // ---- Pantalla: Detalle ----
   return (
+    <>
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -264,8 +300,8 @@ export function RequestDetailPage() {
         </div>
         <div className="flex gap-2">
           {isIssued && (
-            <Button variant="secondary" size="sm" onClick={downloadPdf}>
-              <FileDown className="h-4 w-4" />PDF
+            <Button variant="secondary" size="sm" onClick={openPdfPreview} loading={pdfLoading}>
+              <FileDown className="h-4 w-4" />Ver PDF
             </Button>
           )}
           {isDraft && (
@@ -464,5 +500,41 @@ export function RequestDetailPage() {
         </form>
       </Dialog>
     </div>
+
+    {/* ---- Vista previa del PDF ---- */}
+    {pdfUrl && (
+      <div className="fixed inset-0 z-50 flex flex-col bg-black/80">
+
+        {/* Barra superior */}
+        <div className="flex items-center justify-between bg-white px-4 py-3 shadow-md">
+          <span className="text-sm font-semibold text-gray-900">
+            Vista previa — Folio {request?.folioFormatted ?? ''}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="secondary" onClick={printPdf}>
+              <Printer className="h-4 w-4" />
+              Imprimir
+            </Button>
+            <Button size="sm" variant="secondary" onClick={savePdf}>
+              <FileDown className="h-4 w-4" />
+              Descargar
+            </Button>
+            <Button size="sm" variant="ghost" onClick={closePdfPreview}>
+              <X className="h-4 w-4" />
+              Cerrar
+            </Button>
+          </div>
+        </div>
+
+        {/* PDF en iframe — el navegador lo renderiza con su visor nativo */}
+        <iframe
+          ref={pdfFrameRef}
+          src={pdfUrl}
+          title="Vista previa del pedido"
+          className="flex-1 w-full border-0"
+        />
+      </div>
+    )}
+    </>
   );
 }

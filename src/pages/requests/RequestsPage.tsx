@@ -1,3 +1,5 @@
+import \{ motion \} from 'framer-motion';
+import { PageTransition } from '@/shared/ui/motion/PageTransition';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -33,6 +35,7 @@ export function RequestsPage() {
   });
 
   return (
+    <PageTransition>
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-gray-900">Solicitudes</h1>
@@ -80,11 +83,14 @@ export function RequestsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {data.content.map(r => (
-                <tr
+              {data.content.map((r, i) => (
+                <motion.tr
                   key={r.id}
                   className="cursor-pointer hover:bg-gray-50"
                   onClick={() => navigate(`/app/requests/${r.id}`)}
+                  initial={{ opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.03, duration: 0.15 }}
                 >
                   <td className="px-4 py-3 font-mono text-xs font-medium text-gray-900">
                     {r.folioFormatted ?? '—'}
@@ -97,7 +103,7 @@ export function RequestsPage() {
                   <td className="px-4 py-3 text-gray-500 text-xs">
                     {formatDateTime(r.issuedAt ?? r.createdAt)}
                   </td>
-                </tr>
+                </motion.tr>
               ))}
             </tbody>
           </table>
@@ -113,7 +119,7 @@ export function RequestsPage() {
             <Button variant="secondary" size="sm" disabled={page >= data.totalPages - 1} onClick={() => setPage(p => p + 1)}>Siguiente</Button>
           </div>
         </div>
-      )}
-    </div>
+      )}    </div>
+    </PageTransition>
   );
 }

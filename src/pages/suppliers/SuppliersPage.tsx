@@ -1,3 +1,5 @@
+import \{ motion \} from 'framer-motion';
+import { PageTransition } from '@/shared/ui/motion/PageTransition';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -67,6 +69,7 @@ export function SuppliersPage() {
   }
 
   return (
+    <PageTransition>
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-gray-900">Proveedores</h1>
@@ -147,7 +150,7 @@ export function SuppliersPage() {
             <Button type="submit" loading={isSubmitting}>{editing ? 'Guardar' : 'Crear'}</Button>
           </div>
         </form>
-      </Dialog>
-    </div>
+      </Dialog>    </div>
+    </PageTransition>
   );
 }

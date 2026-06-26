@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -28,10 +29,15 @@ export function Sidebar() {
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto py-3">
         <ul className="space-y-0.5 px-2">
-          {links.map(({ to, label, icon: Icon, roles }) => {
+          {links.map(({ to, label, icon: Icon, roles }, i) => {
             if (roles && !hasRole(...roles)) return null;
             return (
-              <li key={to}>
+              <motion.li
+                key={to}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.04, duration: 0.2 }}
+              >
                 <NavLink
                   to={to}
                   className={({ isActive }) =>
@@ -46,7 +52,7 @@ export function Sidebar() {
                   <Icon className="h-4 w-4 shrink-0" />
                   {label}
                 </NavLink>
-              </li>
+              </motion.li>
             );
           })}
         </ul>

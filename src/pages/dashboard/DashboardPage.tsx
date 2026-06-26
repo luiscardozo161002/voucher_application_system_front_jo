@@ -9,7 +9,7 @@ export function DashboardPage() {
       </h1>
       <p className="mt-1 text-sm text-gray-500">
         Selecciona una opción del menú para comenzar.
-      </p>
-    </div>
+      </p>    </div>
+    </PageTransition>
   );
 }

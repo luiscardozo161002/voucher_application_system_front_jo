@@ -1,27 +1,62 @@
 import { apiClient } from '@/shared/api/client';
+import { ENDPOINTS } from '@/shared/api/endpoints';
+import { buildParams } from '@/shared/api/params';
 import type { PageResult } from '@/shared/types/api';
 
 export interface Supplier {
-  id: string; code: string; name: string; phone: string | null;
-  active: boolean; createdAt: string;
+  id: string;
+  code: string;
+  name: string;
+  phone: string | null;
+  active: boolean;
+  createdAt: string;
 }
 
 export interface SupplierSearchParams {
-  q?: string; active?: boolean; page?: number; size?: number;
+  q?: string;
+  active?: boolean;
+  page?: number;
+  size?: number;
+}
+
+export interface CreateSupplierInput {
+  code: string;
+  name: string;
+  phone?: string;
+}
+
+export interface UpdateSupplierInput {
+  name?: string;
+  phone?: string;
+  active?: boolean;
 }
 
 export const supplierApi = {
-  search: (params: SupplierSearchParams = {}) => {
-    const sp = new URLSearchParams();
-    if (params.q)      sp.set('q', params.q);
-    if (params.active !== undefined) sp.set('active', String(params.active));
-    sp.set('page', String(params.page ?? 0));
-    sp.set('size', String(params.size ?? 20));
-    return apiClient<PageResult<Supplier>>(`/suppliers?${sp}`);
+  search(params: SupplierSearchParams = {}): Promise<PageResult<Supplier>> {
+    const query = buildParams({
+      q:      params.q,
+      active: params.active,
+      page:   params.page ?? 0,
+      size:   params.size ?? 20,
+    });
+    return apiClient(`${ENDPOINTS.suppliers.list}?${query}`);
   },
-  getById: (id: string) => apiClient<Supplier>(`/suppliers/${id}`),
-  create: (data: { code: string; name: string; phone?: string }) =>
-    apiClient<Supplier>('/suppliers', { method: 'POST', body: JSON.stringify(data) }),
-  update: (id: string, data: { name?: string; phone?: string; active?: boolean }) =>
-    apiClient<Supplier>(`/suppliers/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+
+  getById(id: string): Promise<Supplier> {
+    return apiClient(ENDPOINTS.suppliers.byId(id));
+  },
+
+  create(input: CreateSupplierInput): Promise<Supplier> {
+    return apiClient(ENDPOINTS.suppliers.list, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  update(id: string, input: UpdateSupplierInput): Promise<Supplier> {
+    return apiClient(ENDPOINTS.suppliers.byId(id), {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    });
+  },
 };

@@ -1,24 +1,69 @@
 import { apiClient } from '@/shared/api/client';
+import { ENDPOINTS } from '@/shared/api/endpoints';
+import { buildParams } from '@/shared/api/params';
 import type { PageResult, WorkerType } from '@/shared/types/api';
 
 export interface Worker {
-  id: string; companyCode: string | null; employeeNumber: string | null;
-  name: string; phone: string | null; workerType: WorkerType;
-  active: boolean; createdAt: string;
+  id: string;
+  companyCode: string | null;
+  employeeNumber: string | null;
+  name: string;
+  phone: string | null;
+  workerType: WorkerType;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface WorkerSearchParams {
+  q?: string;
+  active?: boolean;
+  page?: number;
+  size?: number;
+}
+
+export interface CreateWorkerInput {
+  companyCode?: string;
+  employeeNumber?: string;
+  name: string;
+  phone?: string;
+  workerType: WorkerType;
+}
+
+export interface UpdateWorkerInput {
+  companyCode?: string;
+  employeeNumber?: string;
+  name?: string;
+  phone?: string;
+  workerType?: WorkerType;
+  active?: boolean;
 }
 
 export const workerApi = {
-  search: (params: { q?: string; active?: boolean; page?: number; size?: number } = {}) => {
-    const sp = new URLSearchParams();
-    if (params.q) sp.set('q', params.q);
-    if (params.active !== undefined) sp.set('active', String(params.active));
-    sp.set('page', String(params.page ?? 0));
-    sp.set('size', String(params.size ?? 20));
-    return apiClient<PageResult<Worker>>(`/workers?${sp}`);
+  search(params: WorkerSearchParams = {}): Promise<PageResult<Worker>> {
+    const query = buildParams({
+      q:      params.q,
+      active: params.active,
+      page:   params.page ?? 0,
+      size:   params.size ?? 20,
+    });
+    return apiClient(`${ENDPOINTS.workers.list}?${query}`);
   },
-  getById: (id: string) => apiClient<Worker>(`/workers/${id}`),
-  create: (data: { companyCode?: string; employeeNumber?: string; name: string; phone?: string; workerType: WorkerType }) =>
-    apiClient<Worker>('/workers', { method: 'POST', body: JSON.stringify(data) }),
-  update: (id: string, data: Partial<Worker>) =>
-    apiClient<Worker>(`/workers/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+
+  getById(id: string): Promise<Worker> {
+    return apiClient(ENDPOINTS.workers.byId(id));
+  },
+
+  create(input: CreateWorkerInput): Promise<Worker> {
+    return apiClient(ENDPOINTS.workers.list, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  update(id: string, input: UpdateWorkerInput): Promise<Worker> {
+    return apiClient(ENDPOINTS.workers.byId(id), {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    });
+  },
 };

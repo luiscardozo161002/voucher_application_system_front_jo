@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/shared/lib/cn';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -11,20 +12,39 @@ interface DialogProps {
 }
 
 export function Dialog({ open, onClose, title, children, className }: DialogProps) {
-  if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className={cn('relative z-10 w-full max-w-md rounded-lg bg-white shadow-lg', className)}>
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          {title && <h2 className="text-base font-semibold text-gray-900">{title}</h2>}
-          <button onClick={onClose} className="ml-auto text-gray-400 hover:text-gray-600">
-            <X className="h-4 w-4" />
-          </button>
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop */}
+          <motion.div
+            className="absolute inset-0 bg-black/40"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            onClick={onClose}
+          />
+
+          {/* Panel */}
+          <motion.div
+            className={cn('relative z-10 w-full max-w-md rounded-lg bg-white shadow-lg', className)}
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+          >
+            <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+              {title && <h2 className="text-base font-semibold text-gray-900">{title}</h2>}
+              <button onClick={onClose} className="ml-auto text-gray-400 hover:text-gray-600">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="px-6 py-4">{children}</div>
+          </motion.div>
         </div>
-        <div className="px-6 py-4">{children}</div>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -38,12 +58,18 @@ interface ConfirmDialogProps {
   loading?: boolean;
 }
 
-export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel = 'Confirmar', loading }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open, onClose, onConfirm, title,
+  description, confirmLabel = 'Confirmar', loading,
+}: ConfirmDialogProps) {
   return (
     <Dialog open={open} onClose={onClose} title={title}>
       {description && <p className="text-sm text-gray-600 mb-4">{description}</p>}
       <div className="flex justify-end gap-2">
-        <button onClick={onClose} className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+        <button
+          onClick={onClose}
+          className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+        >
           Cancelar
         </button>
         <button

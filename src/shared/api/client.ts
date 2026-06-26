@@ -1,44 +1,75 @@
 import { env } from '@/shared/config/env';
 
-type ApiErrorBody = { error?: string; details?: unknown };
+// ---------------------------------------------------------------------------
+// Tipos
+// ---------------------------------------------------------------------------
+
+type ApiErrorBody = {
+  error?: string;
+  details?: unknown;
+};
+
+// ---------------------------------------------------------------------------
+// ApiError
+// ---------------------------------------------------------------------------
 
 export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-    public readonly details?: unknown,
-  ) {
+  readonly status: number;
+  readonly details?: unknown;
+
+  constructor(message: string, status: number, details?: unknown) {
     super(message);
-    this.name = 'ApiError';
+    this.name    = 'ApiError';
+    this.status  = status;
+    this.details = details;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Gestión del access token en memoria
+// ---------------------------------------------------------------------------
 
 let accessToken: string | null = null;
 let refreshPromise: Promise<string | null> | null = null;
 
-export function setAccessToken(token: string | null) {
+export function setAccessToken(token: string | null): void {
   accessToken = token;
 }
 
-export function getAccessToken() {
+export function getAccessToken(): string | null {
   return accessToken;
 }
 
-async function doRefresh(): Promise<string | null> {
+// ---------------------------------------------------------------------------
+// Refresh automático
+// ---------------------------------------------------------------------------
+
+async function attemptRefresh(): Promise<string | null> {
   try {
-    const res = await fetch(`${env.apiBaseUrl}/auth/refresh`, {
+    const response = await fetch(`${env.apiBaseUrl}/auth/refresh`, {
       method: 'POST',
-      credentials: 'include', // envía la cookie HttpOnly automáticamente
+      credentials: 'include',
     });
-    if (!res.ok) return null;
-    const body = await res.json();
-    const token: string = body?.data?.token;
-    if (token) setAccessToken(token);
-    return token ?? null;
+
+    if (!response.ok) return null;
+
+    const body = await response.json();
+    const token = body?.data?.token as string | undefined;
+
+    if (token) {
+      setAccessToken(token);
+      return token;
+    }
+
+    return null;
   } catch {
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Cliente HTTP principal
+// ---------------------------------------------------------------------------
 
 export async function apiClient<T>(
   path: string,
@@ -53,17 +84,22 @@ export async function apiClient<T>(
     headers['Authorization'] = `Bearer ${accessToken}`;
   }
 
-  const res = await fetch(`${env.apiBaseUrl}${path}`, {
+  const request: RequestInit = {
     ...options,
     credentials: 'include',
     headers,
-  });
+  };
 
-  // Token expirado → intentar refresh una sola vez
-  if (res.status === 401 && path !== '/auth/login') {
+  const response = await fetch(`${env.apiBaseUrl}${path}`, request);
+
+  // Token expirado: intentar refresh una sola vez y reintentar
+  if (response.status === 401 && !path.includes('/auth/login')) {
     if (!refreshPromise) {
-      refreshPromise = doRefresh().finally(() => { refreshPromise = null; });
+      refreshPromise = attemptRefresh().finally(() => {
+        refreshPromise = null;
+      });
     }
+
     const newToken = await refreshPromise;
 
     if (newToken) {
@@ -73,27 +109,33 @@ export async function apiClient<T>(
         credentials: 'include',
         headers,
       });
-      return handleResponse<T>(retry);
+      return parseResponse<T>(retry);
     }
 
-    // Refresh falló → limpiar sesión
+    // Refresh falló → limpiar sesión y redirigir
     setAccessToken(null);
     window.dispatchEvent(new Event('auth:session-expired'));
     throw new ApiError('Sesión expirada. Inicia sesión nuevamente.', 401);
   }
 
-  return handleResponse<T>(res);
+  return parseResponse<T>(response);
 }
 
-async function handleResponse<T>(res: Response): Promise<T> {
-  const body = await res.json().catch(() => null);
-  if (!res.ok) {
-    const err = body as ApiErrorBody | null;
+// ---------------------------------------------------------------------------
+// Parseo de respuesta
+// ---------------------------------------------------------------------------
+
+async function parseResponse<T>(response: Response): Promise<T> {
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const errorBody = body as ApiErrorBody | null;
     throw new ApiError(
-      err?.error ?? 'Error inesperado',
-      res.status,
-      err?.details,
+      errorBody?.error ?? 'Error inesperado',
+      response.status,
+      errorBody?.details,
     );
   }
+
   return (body?.data ?? body) as T;
 }

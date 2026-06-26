@@ -1,32 +1,76 @@
-# React + TypeScript + Vite
+# Sistema de Solicitudes — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SPA React para el Sistema de Solicitudes de Compra.
+**Juarez de Oriente S.A. de C.V.**
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+| Capa | Tecnologia |
+|---|---|
+| Framework | React 18 + TypeScript + Vite 5 |
+| Estilos | Tailwind CSS v4 |
+| Server state | TanStack Query v5 |
+| UI state | Zustand |
+| Formularios | React Hook Form + Zod |
+| Animaciones | Framer Motion |
+| Routing | React Router v6 |
+| Notificaciones | Sonner |
+| Iconos | Lucide React |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## Requisitos
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+- Node.js 22+
+- pnpm 10+
+- Backend Spring Boot en `localhost:8081`
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+---
+
+## Ejecucion
+
+```bash
+pnpm install   # solo primera vez
+pnpm dev       # servidor en http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+El proxy de Vite redirige `/api` al backend en `8081` — no se necesita configuracion adicional.
+
+---
+
+## Variables de entorno
+
+`.env.local` (ya incluido):
+
+```env
+VITE_API_BASE_URL=/api/v1
+```
+
+---
+
+## Usuarios de prueba
+
+| Usuario | Contrasena | Rol |
+|---|---|---|
+| admin | Admin123! | ADMIN |
+| capturista | Capturista1! | CAPTURISTA |
+
+---
+
+## Scripts
+
+```bash
+pnpm dev            # Desarrollo con HMR
+pnpm build          # Build de produccion
+pnpm preview        # Previsualizar build
+pnpm lint           # ESLint
+pnpm test           # Vitest
+```
+
+---
+
+## Documentacion adicional
+
+Ver [ARQUITECTURA.md](ARQUITECTURA.md) para la arquitectura detallada, patrones, reglas de dependencias y guia para agregar nuevas features.

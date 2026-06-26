@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { ENDPOINTS } from './endpoints';
 
 export interface AppSettings {
   companyName: string;
@@ -6,5 +7,7 @@ export interface AppSettings {
 }
 
 export const settingsApi = {
-  get: () => apiClient<AppSettings>('/settings'),
+  get(): Promise<AppSettings> {
+    return apiClient(ENDPOINTS.settings);
+  },
 };
