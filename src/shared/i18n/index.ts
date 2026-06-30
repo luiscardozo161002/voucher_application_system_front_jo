@@ -1,0 +1,1 @@
+﻿export { messages as i18n } from './messages';

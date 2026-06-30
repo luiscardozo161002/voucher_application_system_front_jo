@@ -30,7 +30,7 @@ export interface UpdateUserInput {
 }
 
 export const userApi = {
-  list(page = 0, size = 20): Promise<PageResult<AppUser>> {
+  list(page = 0, size = 10): Promise<PageResult<AppUser>> {
     const query = buildParams({ page, size });
     return apiClient(`${ENDPOINTS.users.list}?${query}`);
   },

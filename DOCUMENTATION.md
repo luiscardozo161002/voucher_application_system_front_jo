@@ -494,7 +494,7 @@ Pantallas:
 - Detalle de solicitud.
 - Crear solicitud.
 - Editar borrador.
-- Agregar renglones.
+- Agregar articulos.
 - Emitir solicitud.
 - Cancelar solicitud.
 
@@ -764,7 +764,7 @@ Login incorrecto
 Crear proveedor
 Crear trabajador
 Crear solicitud
-Agregar renglones
+Agregar articulos
 Emitir solicitud
 Cancelar solicitud
 Ver auditoria

@@ -1,11 +1,11 @@
-import \{ motion \} from 'framer-motion';
-import { PageTransition } from '@/shared/ui/motion/PageTransition';
+﻿import { PageTransition } from '@/shared/ui/motion/PageTransition';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { auditApi } from '@/entities/audit.api';
 import { TableSkeleton } from '@/shared/ui/skeleton/Skeleton';
 import { Button } from '@/shared/ui/button/Button';
 import { formatDateTime } from '@/shared/lib/formatters';
+import { i18n } from '@/shared/i18n';
 
 export function AuditPage() {
   const [page, setPage] = useState(0);
@@ -18,7 +18,7 @@ export function AuditPage() {
   return (
     <PageTransition>
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold text-gray-900">Auditoría</h1>
+      <h1 className="text-lg font-semibold text-gray-900">{i18n.audit.title}</h1>
 
       <div className="rounded-lg border border-gray-200 bg-white">
         {isLoading ? (
@@ -28,7 +28,7 @@ export function AuditPage() {
             <thead className="border-b border-gray-200 bg-gray-50 text-xs font-medium uppercase text-gray-500">
               <tr>
                 <th className="px-4 py-3 text-left">Fecha</th>
-                <th className="px-4 py-3 text-left">Acción</th>
+                <th className="px-4 py-3 text-left">{i18n.audit.action}</th>
                 <th className="px-4 py-3 text-left">Entidad</th>
                 <th className="px-4 py-3 text-left">Cambios</th>
               </tr>
@@ -43,7 +43,7 @@ export function AuditPage() {
                     <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-mono text-gray-700">{e.action}</span>
                   </td>
                   <td className="px-4 py-3 text-gray-600">{e.entityType}</td>
-                  <td className="max-w-xs truncate px-4 py-3 text-xs text-gray-500">{e.changes ?? '—'}</td>
+                  <td className="max-w-xs truncate px-4 py-3 text-xs text-gray-500">{e.changes ?? i18n.common.empty}</td>
                 </tr>
               ))}
             </tbody>

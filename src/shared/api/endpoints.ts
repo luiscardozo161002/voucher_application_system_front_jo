@@ -23,11 +23,16 @@ export const ENDPOINTS = {
 
   requests: {
     list:         '/requests',
+    stats:        '/requests/stats',
     byId:         (id: string) => `/requests/${id}`,
     items:        (id: string) => `/requests/${id}/items`,
+    updateItem:   (id: string, itemId: string) => `/requests/${id}/items/${itemId}`,
     removeItem:   (id: string, itemId: string) => `/requests/${id}/items/${itemId}`,
     issue:        (id: string) => `/requests/${id}/issue`,
     cancel:       (id: string) => `/requests/${id}/cancel`,
+    restore:       (id: string) => `/requests/${id}/restore`,
+    delete:        (id: string) => `/requests/${id}`,
+    deleteTrashAll: '/requests/trash/all',
     pdf:          (id: string) => `/requests/${id}/pdf`,
     documents:    (id: string) => `/requests/${id}/documents`,
   },

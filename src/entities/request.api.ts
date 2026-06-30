@@ -21,6 +21,7 @@ export interface Request {
   folioFormatted: string | null;
   status: RequestStatus;
   supplierId: string;
+  solicitanteId: string | null;
   destination: string;
   authorizer: string | null;
   createdBy: string;
@@ -41,12 +42,15 @@ export interface RequestSearchParams {
   createdBy?: string;
   page?: number;
   size?: number;
+  excludeCancelled?: boolean;
 }
 
 export interface CreateRequestInput {
   supplierId: string;
+  solicitanteId?: string;
   destination: string;
   authorizer?: string;
+  items: AddItemInput[];
 }
 
 export interface UpdateRequestInput {
@@ -66,15 +70,16 @@ export interface AddItemInput {
 export const requestApi = {
   search(params: RequestSearchParams = {}): Promise<PageResult<Request>> {
     const query = buildParams({
-      folio:      params.folio,
-      supplierId: params.supplierId,
-      workerId:   params.workerId,
-      status:     params.status,
-      from:       params.from,
-      to:         params.to,
-      createdBy:  params.createdBy,
-      page:       params.page ?? 0,
-      size:       params.size ?? 20,
+      folio:            params.folio,
+      supplierId:       params.supplierId,
+      workerId:         params.workerId,
+      status:           params.status,
+      from:             params.from,
+      to:               params.to,
+      createdBy:        params.createdBy,
+      page:             params.page ?? 0,
+      size:             params.size ?? 10,
+      excludeCancelled: params.excludeCancelled,
     });
     return apiClient(`${ENDPOINTS.requests.list}?${query}`);
   },
@@ -104,10 +109,21 @@ export const requestApi = {
     });
   },
 
+  updateItem(id: string, itemId: string, input: AddItemInput): Promise<Request> {
+    return apiClient(ENDPOINTS.requests.updateItem(id, itemId), {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    });
+  },
+
   removeItem(id: string, itemId: string): Promise<Request> {
     return apiClient(ENDPOINTS.requests.removeItem(id, itemId), {
       method: 'DELETE',
     });
+  },
+
+  stats(): Promise<{ borradores: number; emitidas: number; canceladas: number; recent: Request[] }> {
+    return apiClient(ENDPOINTS.requests.stats);
   },
 
   issue(id: string): Promise<Request> {
@@ -119,6 +135,18 @@ export const requestApi = {
       method: 'POST',
       body: JSON.stringify({ reason }),
     });
+  },
+
+  restore(id: string): Promise<Request> {
+    return apiClient(ENDPOINTS.requests.restore(id), { method: 'POST' });
+  },
+
+  deletePermanently(id: string): Promise<void> {
+    return apiClient(ENDPOINTS.requests.delete(id), { method: 'DELETE' });
+  },
+
+  deleteTrashAll(): Promise<void> {
+    return apiClient(ENDPOINTS.requests.deleteTrashAll, { method: 'DELETE' });
   },
 
   async downloadPdf(id: string): Promise<Blob> {

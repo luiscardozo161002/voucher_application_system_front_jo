@@ -17,6 +17,7 @@ export interface Worker {
 export interface WorkerSearchParams {
   q?: string;
   active?: boolean;
+  workerType?: WorkerType;
   page?: number;
   size?: number;
 }
@@ -41,10 +42,11 @@ export interface UpdateWorkerInput {
 export const workerApi = {
   search(params: WorkerSearchParams = {}): Promise<PageResult<Worker>> {
     const query = buildParams({
-      q:      params.q,
-      active: params.active,
-      page:   params.page ?? 0,
-      size:   params.size ?? 20,
+      q:          params.q,
+      active:     params.active,
+      workerType: params.workerType,
+      page:       params.page ?? 0,
+      size:       params.size ?? 10,
     });
     return apiClient(`${ENDPOINTS.workers.list}?${query}`);
   },

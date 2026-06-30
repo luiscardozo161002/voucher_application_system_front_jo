@@ -37,7 +37,7 @@ export const supplierApi = {
       q:      params.q,
       active: params.active,
       page:   params.page ?? 0,
-      size:   params.size ?? 20,
+      size:   params.size ?? 10,
     });
     return apiClient(`${ENDPOINTS.suppliers.list}?${query}`);
   },

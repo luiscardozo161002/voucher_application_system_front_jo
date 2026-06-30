@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+﻿import { motion } from 'framer-motion';
 import type { HTMLAttributes } from 'react';
 
 const rowVariants = {
@@ -10,12 +10,12 @@ const rowVariants = {
   }),
 };
 
-interface AnimatedRowProps extends HTMLAttributes<HTMLTableRowElement> {
+export interface AnimatedRowProps extends HTMLAttributes<HTMLTableRowElement> {
   index: number;
 }
 
 /**
- * Fila de tabla con animación escalonada según el índice.
+ * Fila de tabla con animacion escalonada segun el indice.
  * Reemplaza <tr> en tablas de datos.
  */
 export const AnimatedRow = motion.tr;
