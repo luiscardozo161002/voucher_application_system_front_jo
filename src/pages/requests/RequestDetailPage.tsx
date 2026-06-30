@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@/shared/api/client';
-import { ArrowLeft, Plus, FileDown, XCircle, Pencil, Trash2, Minus, X } from 'lucide-react';
+import { ArrowLeft, Plus, FileDown, XCircle, Pencil, Trash2, X } from 'lucide-react';
 import { requestApi, type RequestItem } from '@/entities/request.api';
 import { supplierApi } from '@/entities/supplier.api';
 import { workerApi } from '@/entities/worker.api';
@@ -17,12 +17,13 @@ import { Skeleton } from '@/shared/ui/skeleton/Skeleton';
 import { formatDateTime, formatCurrency } from '@/shared/lib/formatters';
 import { env } from '@/shared/config/env';
 import { REQUEST_STATUS_VARIANT, REQUEST_STATUS_LABEL } from '@/shared/constants/requestStatus';
-import { requestSchema, newRequestSchema, type RequestForm, type NewRequestForm } from './types';
+import { newRequestSchema, type NewRequestForm, type NewRequestInput } from './types';
 import { useRequestDetail } from './hooks/useRequestDetail';
 import { ItemDialog } from './components/ItemDialog';
 import { EditRequestDialog } from './components/EditRequestDialog';
 import { PdfPreview } from './components/PdfPreview';
 import { i18n } from '@/shared/i18n';
+import { FormSelect, FormTextarea } from '@/shared/ui/form';
 
 
 
@@ -69,7 +70,7 @@ export function RequestDetailPage() {
   const qc = useQueryClient();
 
   // --- Formulario nueva solicitud con artículos inline ---
-  const newForm = useForm<NewRequestForm>({
+  const newForm = useForm<NewRequestInput, unknown, NewRequestForm>({
     resolver: zodResolver(newRequestSchema),
     defaultValues: {
       destination: env.defaultDestination ?? '',
@@ -129,45 +130,38 @@ export function RequestDetailPage() {
             <h2 className="text-sm font-semibold text-gray-700">Datos generales</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">Proveedor</label>
-                <select {...newForm.register('supplierId')}
-                  className="h-9 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400">
-                  <option value="">Seleccionar proveedor...</option>
-                  {suppliers?.content.map(s => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
-                </select>
-                {newForm.formState.errors.supplierId && (
-                  <p className="text-xs text-red-600">{newForm.formState.errors.supplierId.message}</p>
-                )}
-              </div>
+              <FormSelect
+                label="Proveedor"
+                placeholder="Seleccionar proveedor..."
+                error={newForm.formState.errors.supplierId?.message}
+                {...newForm.register('supplierId')}
+              >
+                {suppliers?.content.map(s => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+              </FormSelect>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">Solicitante</label>
-                <select {...newForm.register('solicitanteId')}
-                  className="h-9 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400">
-                  <option value="">Seleccionar trabajador...</option>
-                  {workers?.content.map(w => <option key={w.id} value={w.id}>{w.name} — {w.workerType}</option>)}
-                </select>
-              </div>
+              <FormSelect
+                label="Solicitante"
+                placeholder="Seleccionar trabajador..."
+                {...newForm.register('solicitanteId')}
+              >
+                {workers?.content.map(w => <option key={w.id} value={w.id}>{w.name} — {w.workerType}</option>)}
+              </FormSelect>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">Autoriza</label>
-                <select {...newForm.register('authorizer')}
-                  className="h-9 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400">
-                  <option value="">Seleccionar autorizador...</option>
-                  {(settings?.authorizers ?? []).map(a => <option key={a} value={a}>{a}</option>)}
-                </select>
-              </div>
+              <FormSelect
+                label="Autoriza"
+                placeholder="Seleccionar autorizador..."
+                {...newForm.register('authorizer')}
+              >
+                {(settings?.authorizers ?? []).map(a => <option key={a} value={a}>{a}</option>)}
+              </FormSelect>
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">Destino / Propósito</label>
-              <textarea {...newForm.register('destination')} rows={2}
-                className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400" />
-              {newForm.formState.errors.destination && (
-                <p className="text-xs text-red-600">{newForm.formState.errors.destination.message}</p>
-              )}
-            </div>
+            <FormTextarea
+              label="Destino / Propósito"
+              rows={2}
+              error={newForm.formState.errors.destination?.message}
+              {...newForm.register('destination')}
+            />
           </div>
 
           {/* Artículos */}

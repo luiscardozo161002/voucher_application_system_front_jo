@@ -3,7 +3,7 @@ import { PageTransition } from '@/shared/ui/motion/PageTransition';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, FilterX } from 'lucide-react';
 import { requestApi } from '@/entities/request.api';
 import { Button } from '@/shared/ui/button/Button';
 import { Badge } from '@/shared/ui/badge/Badge';
@@ -142,7 +142,7 @@ export function RequestsPage() {
           />
           {hasDateFilter && (
             <button onClick={resetDateFilters} className="flex items-center gap-1.5 border border-gray-400 bg-gray-100 hover:bg-gray-200 shadow-xl px-1 py-1 rounded-md">
-              <BrushCleaning className="text-blue-500 h-4 w-4" /> Limpiar</button>
+              <FilterX className="text-blue-500 h-4 w-4" /> Limpiar</button>
           )}
         </div>
 

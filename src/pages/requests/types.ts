@@ -27,4 +27,5 @@ export type RequestForm = z.infer<typeof requestSchema>;
 export const newRequestSchema = requestSchema.extend({
   items: z.array(itemSchema).min(1, 'Agrega al menos un artículo'),
 });
-export type NewRequestForm = z.infer<typeof newRequestSchema>;
+export type NewRequestForm  = z.infer<typeof newRequestSchema>;
+export type NewRequestInput = z.input<typeof newRequestSchema>;
