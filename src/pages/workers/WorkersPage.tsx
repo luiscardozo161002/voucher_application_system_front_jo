@@ -10,6 +10,7 @@ import { workerApi, type Worker } from '@/entities/worker.api';
 import { ExportButtons } from '@/shared/ui/export/ExportButtons';
 import { Button } from '@/shared/ui/button/Button';
 import { Input } from '@/shared/ui/input/Input';
+import { FormSelect } from '@/shared/ui/form';
 import { Badge } from '@/shared/ui/badge/Badge';
 import { Dialog, ConfirmDialog } from '@/shared/ui/dialog/Dialog';
 import { TableSkeleton } from '@/shared/ui/skeleton/Skeleton';
@@ -219,13 +220,10 @@ export function WorkersPage() {
               <Input label="Num. empleado" {...register('employeeNumber')} />
             </div>
             <Input label="Teléfono" {...register('phone')} />
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">Tipo</label>
-              <select {...register('workerType')} className="h-9 rounded-md border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400">
-                <option value="SOCIO">Socio</option>
-                <option value="EVENTUAL">Eventual</option>
-              </select>
-            </div>
+            <FormSelect label="Tipo" {...register('workerType')}>
+              <option value="SOCIO">Socio</option>
+              <option value="EVENTUAL">Eventual</option>
+            </FormSelect>
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="secondary" onClick={closeDialog}>Cancelar</Button>
               <Button type="submit" loading={isSubmitting}>{editing ? 'Guardar' : 'Crear'}</Button>

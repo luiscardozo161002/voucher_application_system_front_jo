@@ -9,6 +9,7 @@ import { Plus, Pencil } from 'lucide-react';
 import { userApi, type AppUser } from '@/entities/user.api';
 import { Button } from '@/shared/ui/button/Button';
 import { Input } from '@/shared/ui/input/Input';
+import { FormField } from '@/shared/ui/form';
 import { Badge } from '@/shared/ui/badge/Badge';
 import { Dialog } from '@/shared/ui/dialog/Dialog';
 import { TableSkeleton } from '@/shared/ui/skeleton/Skeleton';
@@ -132,8 +133,7 @@ export function UsersPage() {
             {!editing && <Input label={i18n.users.password} type="password" {...register('password')} error={errors.password?.message} />}
             <Input label="Nombre completo" {...register('displayName')} error={errors.displayName?.message} />
             <Input label={i18n.users.phone} {...register('phone')} />
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">Roles</label>
+            <FormField label="Roles" error={errors.roles?.message}>
               <div className="flex flex-wrap gap-2">
                 {ROLES.map(role => (
                   <button type="button" key={role} onClick={() => toggleRole(role)}
@@ -142,8 +142,7 @@ export function UsersPage() {
                   </button>
                 ))}
               </div>
-              {errors.roles && <p className="text-xs text-red-600">{errors.roles.message}</p>}
-            </div>
+            </FormField>
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="secondary" onClick={closeDialog}>Cancelar</Button>
               <Button type="submit" loading={isSubmitting}>{editing ? 'Guardar' : 'Crear'}</Button>
