@@ -1,78 +1,74 @@
-﻿import { PageTransition } from '@/shared/ui/motion/PageTransition';
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
-import { userApi, type AppUser } from '@/entities/user.api';
-import { useAuthStore } from '@/entities/auth.store';
+import { Plus } from 'lucide-react';
+import { PageTransition } from '@/shared/ui/motion/PageTransition';
+import { DataTable, TablePagination, RowActions } from '@/shared/ui/table';
+import type { Column } from '@/shared/ui/table';
+import { PageHeader } from '@/shared/ui/page-header/PageHeader';
+import { ActiveBadge } from '@/shared/ui/badge/ActiveBadge';
+import { Badge } from '@/shared/ui/badge/Badge';
 import { Button } from '@/shared/ui/button/Button';
 import { Input } from '@/shared/ui/input/Input';
 import { FormField } from '@/shared/ui/form';
-import { Badge } from '@/shared/ui/badge/Badge';
-import { Dialog } from '@/shared/ui/dialog/Dialog';
-import { TableSkeleton } from '@/shared/ui/skeleton/Skeleton';
-import { ApiError } from '@/shared/api/client';
-import type { Role } from '@/shared/types/api';
+import { Dialog, ConfirmDialog } from '@/shared/ui/dialog/Dialog';
+import { useAuthStore } from '@/entities/auth.store';
+import { type AppUser } from '@/entities/user.api';
 import { i18n } from '@/shared/i18n';
+import type { Role } from '@/shared/types/api';
+import {
+  useUsersQuery,
+  useCreateUser,
+  useUpdateUser,
+  useToggleUserActive,
+  useDeleteUser,
+} from './hooks/useUsersPage';
 
 const ROLES: Role[] = ['ADMIN', 'CAPTURISTA', 'AUTORIZADOR', 'AUDITOR'];
 
 const createSchema = z.object({
-  username: z.string().min(1, 'Requerido'),
-  password: z.string().min(8, i18n.users.minPassword),
+  username:    z.string().min(1, 'Requerido'),
+  password:    z.string().min(8, i18n.users.minPassword),
   displayName: z.string().min(1, 'Requerido'),
-  phone: z.string().optional(),
-  roles: z.array(z.enum(['ADMIN', 'CAPTURISTA', 'AUTORIZADOR', 'AUDITOR'])).min(1, 'Selecciona al menos un rol'),
+  phone:       z.string().optional(),
+  roles:       z.array(z.enum(['ADMIN', 'CAPTURISTA', 'AUTORIZADOR', 'AUDITOR'])).min(1, 'Selecciona al menos un rol'),
 });
 type CreateForm = z.infer<typeof createSchema>;
 
 export function UsersPage() {
-  const qc = useQueryClient();
   const currentUserId = useAuthStore(s => s.user?.id);
-  const [page] = useState(0);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<AppUser | null>(null);
+  const [page, setPage] = useState(0);
+  const [formOpen, setFormOpen]       = useState(false);
+  const [editing, setEditing]         = useState<AppUser | null>(null);
+  const [toggleTarget, setToggleTarget] = useState<AppUser | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AppUser | null>(null);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['users', page],
-    queryFn: () => userApi.list(page, 20),
-  });
+  const { data, isLoading }  = useUsersQuery(page);
+  const createMutation       = useCreateUser();
+  const updateMutation       = useUpdateUser();
+  const toggleMutation       = useToggleUserActive();
+  const deleteMutation       = useDeleteUser();
 
-  const { register, handleSubmit, reset, watch, setValue, formState: { errors, isSubmitting } } = useForm<CreateForm>({
-    resolver: zodResolver(createSchema),
-    defaultValues: { roles: ['CAPTURISTA'] },
-  });
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors, isSubmitting } } =
+    useForm<CreateForm>({
+      resolver: zodResolver(createSchema),
+      defaultValues: { roles: ['CAPTURISTA'] },
+    });
 
   const selectedRoles = watch('roles');
 
-  const createMutation = useMutation({
-    mutationFn: userApi.create,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('Usuario creado'); closeDialog(); },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Error'),
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof userApi.update>[1] }) => userApi.update(id, data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('Usuario actualizado'); closeDialog(); },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Error'),
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => userApi.delete(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('Usuario eliminado'); setDeleteTarget(null); },
-    onError: (e) => { toast.error(e instanceof ApiError ? e.message : 'Error'); setDeleteTarget(null); },
-  });
-
-  function openCreate() { reset({ username: '', password: '', displayName: '', phone: '', roles: ['CAPTURISTA'] }); setEditing(null); setDialogOpen(true); }
+  function openCreate() {
+    reset({ username: '', password: '', displayName: '', phone: '', roles: ['CAPTURISTA'] });
+    setEditing(null);
+    setFormOpen(true);
+  }
   function openEdit(u: AppUser) {
     reset({ username: u.username, password: 'placeholder', displayName: u.displayName, phone: u.phone ?? '', roles: u.roles });
-    setEditing(u); setDialogOpen(true);
+    setEditing(u);
+    setFormOpen(true);
   }
-  function closeDialog() { setDialogOpen(false); setEditing(null); reset(); }
+  function closeForm() { setFormOpen(false); setEditing(null); reset(); }
 
   function toggleRole(role: Role) {
     const current = selectedRoles ?? [];
@@ -85,89 +81,85 @@ export function UsersPage() {
     } else {
       await createMutation.mutateAsync(values);
     }
+    closeForm();
   }
+
+  const columns: Column<AppUser>[] = [
+    {
+      key: 'username',
+      header: 'Usuario',
+      cellClass: 'font-mono text-xs text-gray-900',
+      render: u => u.username,
+    },
+    {
+      key: 'displayName',
+      header: 'Nombre',
+      cellClass: 'text-gray-900',
+      render: u => u.displayName,
+    },
+    {
+      key: 'roles',
+      header: 'Roles',
+      render: u => (
+        <div className="flex flex-wrap gap-1">
+          {u.roles.map(r => <Badge key={r} variant="info">{r}</Badge>)}
+        </div>
+      ),
+    },
+    {
+      key: 'active',
+      header: 'Estado',
+      render: u => (
+        <ActiveBadge
+          active={u.active}
+          disabled={u.id === currentUserId}
+          onToggle={u.id === currentUserId ? undefined : () => setToggleTarget(u)}
+        />
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Acciones',
+      render: u => (
+        <RowActions
+          onEdit={() => openEdit(u)}
+          onDelete={u.id === currentUserId ? undefined : () => setDeleteTarget(u)}
+        />
+      ),
+    },
+  ];
 
   return (
     <PageTransition>
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-gray-900">Usuarios</h1>
-          <Button onClick={openCreate} size="sm"><Plus className="h-4 w-4" />Nuevo usuario</Button>
-        </div>
+        <PageHeader
+          title="Usuarios"
+          action={
+            <Button onClick={openCreate} size="sm">
+              <Plus className="h-4 w-4" />Nuevo usuario
+            </Button>
+          }
+        />
 
-        <div className="rounded-lg border border-gray-200 bg-white">
-          {isLoading ? (
-            <div className="p-4"><TableSkeleton rows={4} cols={4} /></div>
-          ) : (
-            <table className="w-full text-sm">
-              <thead className="border-b border-gray-200 bg-gray-50 text-xs font-medium uppercase text-gray-500">
-                <tr>
-                  <th className="px-4 py-3 text-left">Usuario</th>
-                  <th className="px-4 py-3 text-left">Nombre</th>
-                  <th className="px-4 py-3 text-left">Roles</th>
-                  <th className="px-4 py-3 text-left">Estado</th>
-                  <th className="px-4 py-3 text-left">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {data?.content.map(u => (
-                  <tr key={u.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 font-mono text-xs text-gray-900">{u.username}</td>
-                    <td className="px-4 py-3 text-gray-900">{u.displayName}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {u.roles.map(r => <Badge key={r} variant="info">{r}</Badge>)}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      {u.id === currentUserId ? (
-                        <Badge variant={u.active ? 'success' : 'default'}>{u.active ? 'Activo' : 'Inactivo'}</Badge>
-                      ) : (
-                        <button onClick={() => updateMutation.mutate({ id: u.id, data: { active: !u.active } })}>
-                          <Badge variant={u.active ? 'success' : 'default'}>{u.active ? 'Activo' : 'Inactivo'}</Badge>
-                        </button>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => openEdit(u)} className="text-gray-400 hover:text-gray-700 rounded-full p-1.5 border border-gray-400 bg-gray-100 hover:bg-gray-200 hover:shadow-xl">
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        {u.id !== currentUserId && (
-                          <button onClick={() => setDeleteTarget(u)} className="text-red-400 hover:text-red-700 rounded-full p-1.5 border border-red-300 bg-red-50 hover:bg-red-100 hover:shadow-xl">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <DataTable
+          columns={columns}
+          rows={data?.content ?? []}
+          keyExtractor={u => u.id}
+          isLoading={isLoading}
+          emptyTitle="Sin usuarios"
+        />
 
-        <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Eliminar usuario">
-          <div className="space-y-4">
-            <p className="text-sm text-gray-600">
-              ¿Estás seguro de que deseas eliminar al usuario <span className="font-semibold text-gray-900">{deleteTarget?.displayName}</span> ({deleteTarget?.username})?
-              Esta acción no se puede deshacer.
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)}>Cancelar</Button>
-              <Button
-                type="button"
-                variant="danger"
-                loading={deleteMutation.isPending}
-                onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
-              >
-                Eliminar
-              </Button>
-            </div>
-          </div>
-        </Dialog>
+        <TablePagination
+          page={page}
+          totalPages={data?.totalPages ?? 0}
+          totalElements={data?.totalElements ?? 0}
+          entityLabel="usuarios"
+          onPrev={() => setPage(p => p - 1)}
+          onNext={() => setPage(p => p + 1)}
+        />
 
-        <Dialog open={dialogOpen} onClose={closeDialog} title={editing ? 'Editar usuario' : 'Nuevo usuario'}>
+        {/* Formulario crear / editar */}
+        <Dialog open={formOpen} onClose={closeForm} title={editing ? 'Editar usuario' : 'Nuevo usuario'}>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {!editing && <Input label="Usuario" {...register('username')} error={errors.username?.message} />}
             {!editing && <Input label={i18n.users.password} type="password" {...register('password')} error={errors.password?.message} />}
@@ -176,19 +168,59 @@ export function UsersPage() {
             <FormField label="Roles" error={errors.roles?.message}>
               <div className="flex flex-wrap gap-2">
                 {ROLES.map(role => (
-                  <button type="button" key={role} onClick={() => toggleRole(role)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${selectedRoles?.includes(role) ? 'bg-gray-800 text-white border-gray-800' : 'bg-white text-gray-600 border-gray-300 hover:border-gray-500'}`}>
+                  <button
+                    type="button"
+                    key={role}
+                    onClick={() => toggleRole(role)}
+                    className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+                      selectedRoles?.includes(role)
+                        ? 'bg-gray-800 text-white border-gray-800'
+                        : 'bg-white text-gray-600 border-gray-300 hover:border-gray-500'
+                    }`}
+                  >
                     {role}
                   </button>
                 ))}
               </div>
             </FormField>
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="secondary" onClick={closeDialog}>Cancelar</Button>
+              <Button type="button" variant="secondary" onClick={closeForm}>Cancelar</Button>
               <Button type="submit" loading={isSubmitting}>{editing ? 'Guardar' : 'Crear'}</Button>
             </div>
           </form>
-        </Dialog>    </div>
+        </Dialog>
+
+        {/* Confirmar toggle activo */}
+        <ConfirmDialog
+          open={!!toggleTarget}
+          onClose={() => setToggleTarget(null)}
+          onConfirm={() => {
+            if (toggleTarget) toggleMutation.mutate({ id: toggleTarget.id, active: !toggleTarget.active });
+            setToggleTarget(null);
+          }}
+          title={toggleTarget?.active ? 'Desactivar usuario' : 'Activar usuario'}
+          description={
+            toggleTarget?.active
+              ? `¿Desactivar a "${toggleTarget.displayName}" (${toggleTarget.username})? No podrá iniciar sesión.`
+              : `¿Activar a "${toggleTarget?.displayName}" (${toggleTarget?.username})?`
+          }
+          confirmLabel={toggleTarget?.active ? 'Desactivar' : 'Activar'}
+        />
+
+        {/* Confirmar eliminar */}
+        <ConfirmDialog
+          open={!!deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={() => {
+            if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+            setDeleteTarget(null);
+          }}
+          title="Eliminar usuario"
+          description={`¿Eliminar permanentemente a "${deleteTarget?.displayName}" (${deleteTarget?.username})? Esta acción no se puede deshacer.`}
+          confirmLabel="Eliminar"
+          loading={deleteMutation.isPending}
+        />
+      </div>
     </PageTransition>
   );
 }

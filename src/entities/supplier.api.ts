@@ -59,4 +59,8 @@ export const supplierApi = {
       body: JSON.stringify(input),
     });
   },
+
+  delete(id: string): Promise<void> {
+    return apiClient(ENDPOINTS.suppliers.byId(id), { method: 'DELETE' });
+  },
 };

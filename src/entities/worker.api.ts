@@ -68,4 +68,8 @@ export const workerApi = {
       body: JSON.stringify(input),
     });
   },
+
+  delete(id: string): Promise<void> {
+    return apiClient(ENDPOINTS.workers.byId(id), { method: 'DELETE' });
+  },
 };

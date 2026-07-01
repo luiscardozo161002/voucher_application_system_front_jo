@@ -87,7 +87,7 @@ export function RequestDetailPage() {
       authorizer: data.authorizer,
       items: data.items.map(i => ({ workerId: i.workerId || undefined, description: i.description, quantity: i.quantity, unit: i.unit, unitCost: i.unitCost })),
     }),
-    onSuccess: (r) => { qc.invalidateQueries({ queryKey: ['requests'] }); navigate(`/app/requests/${r.id}`); toast.success(`Solicitud emitida — Folio ${r.folioFormatted}`); },
+    onSuccess: (r) => { qc.invalidateQueries({ queryKey: ['requests'] }); toast.success(`Solicitud emitida — Folio ${r.folioFormatted}`); navigate('/app/requests'); },
     onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Error'),
   });
 

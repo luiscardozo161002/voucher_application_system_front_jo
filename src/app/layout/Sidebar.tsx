@@ -12,9 +12,9 @@ const links = [
   { to: '/app/requests', label: 'Solicitudes', icon: FileText },
   { to: '/app/suppliers', label: 'Proveedores', icon: Truck },
   { to: '/app/workers', label: 'Trabajadores', icon: Users },
-  { to: '/app/trash',   label: 'Papelera',   icon: Trash2, roles: ['ADMIN'] as const },
-  { to: '/app/users',   label: 'Usuarios',   icon: UserCircle,   roles: ['ADMIN'] as const },
-  { to: '/app/audit',   label: i18n.navigation.audit,  icon: ClipboardList, roles: ['ADMIN', 'AUDITOR'] as const },
+  { to: '/app/trash', label: 'Papelera', icon: Trash2, roles: ['ADMIN'] as const },
+  { to: '/app/users', label: 'Usuarios', icon: UserCircle, roles: ['ADMIN'] as const },
+  { to: '/app/audit', label: i18n.navigation.audit, icon: ClipboardList, roles: ['ADMIN', 'AUDITOR'] as const },
 ];
 
 interface SidebarProps {
@@ -27,7 +27,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <aside className="flex h-screen w-56 flex-col border-r border-gray-200 bg-white">
       <div className="flex h-14 items-center border-b border-gray-200 px-4">
-        <img src="/logo.png" alt="Logo" className="mx-auto m-4 h-10 w-8" />
+        <img src="/logo.png" alt="Logo" className="mx-auto m-4 h-10 w-10 w-8" />
         <span className="text-sm font-semibold text-gray-900">Sistema de Solicitudes</span>
       </div>
 

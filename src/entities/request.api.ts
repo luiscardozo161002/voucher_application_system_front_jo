@@ -33,6 +33,7 @@ export interface Request {
 }
 
 export interface RequestSearchParams {
+  q?: string;
   folio?: string;
   supplierId?: string;
   workerId?: string;
@@ -70,6 +71,7 @@ export interface AddItemInput {
 export const requestApi = {
   search(params: RequestSearchParams = {}): Promise<PageResult<Request>> {
     const query = buildParams({
+      q:                params.q,
       folio:            params.folio,
       supplierId:       params.supplierId,
       workerId:         params.workerId,

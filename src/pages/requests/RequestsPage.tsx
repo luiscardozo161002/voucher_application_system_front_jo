@@ -3,7 +3,7 @@ import { PageTransition } from '@/shared/ui/motion/PageTransition';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Plus, FilterX } from 'lucide-react';
+import { Plus, FilterX, Search } from 'lucide-react';
 import { requestApi } from '@/entities/request.api';
 import { Button } from '@/shared/ui/button/Button';
 import { Badge } from '@/shared/ui/badge/Badge';
@@ -27,6 +27,7 @@ const MONTHS = [
 
 export function RequestsPage() {
   const navigate = useNavigate();
+  const [search, setSearch] = useState('');
   const [year, setYear] = useState('');
   const [month, setMonth] = useState('');
   const [from, setFrom] = useState('');
@@ -54,8 +55,9 @@ export function RequestsPage() {
   const hasAnyRecords = (totalCheck?.totalElements ?? 0) > 0;
 
   const { data, isLoading } = useQuery({
-    queryKey: ['requests', year, month, from, to, page],
+    queryKey: ['requests', search, year, month, from, to, page],
     queryFn: () => requestApi.search({
+      q: search || undefined,
       from: dateRange.from,
       to: dateRange.to,
       page,
@@ -92,8 +94,21 @@ export function RequestsPage() {
           </Button>
         </div>
 
+
         {/* Solo botones de exportar */}
-        <div className={`flex justify-end ${!hasAnyRecords ? 'opacity-40 pointer-events-none' : ''}`}>
+        <div className={`flex justify-between ${!hasAnyRecords ? 'opacity-40 pointer-events-none' : ''}`}>
+
+          {/* Búsqueda */}
+          <div className="relative flex-1 min-w-[500px] max-w-xs">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Buscar por destino o folio..."
+              value={search}
+              onChange={e => { setSearch(e.target.value); setPage(0); }}
+              className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+            />
+          </div>
           <ExportButtons
             fetchAll={fetchAllForExport}
             columns={[
@@ -142,7 +157,7 @@ export function RequestsPage() {
           />
           {hasDateFilter && (
             <button onClick={resetDateFilters} className="flex items-center gap-1.5 border border-gray-400 bg-gray-100 hover:bg-gray-200 shadow-xl px-1 py-1 rounded-md">
-              <FilterX className="text-blue-500 h-4 w-4" /> Limpiar</button>
+              <FilterX className="text-blue-500 h-4 w-4" /> Limpiar filtros</button>
           )}
         </div>
 

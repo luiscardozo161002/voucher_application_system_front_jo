@@ -63,11 +63,12 @@ export function Header() {
         title="Cambiar contraseña"
       >
         <KeyRound className="h-4 w-4" />
+        <span className="hidden sm:inline">Cambiar contraseña</span>
       </button>
 
       <button
         onClick={handleLogout}
-        className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text--500 border border-gray-400 bg-gray-100 hover:bg-gray-200 rounded-r-4xl shadow-xl"
+        className="flex items-center gap-1.5 px-2.5 py-2.5 text-sm text-500 border border-gray-400 bg-gray-100 hover:bg-gray-200 rounded-r-4xl shadow-xl"
         title="Cerrar sesión"
       >
         <LogOut className="h-4 w-4" />

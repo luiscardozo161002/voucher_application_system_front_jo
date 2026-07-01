@@ -33,19 +33,35 @@ function extractActor(changes: string | null): string {
   return match ? match[1] : '—';
 }
 
-function extractDetail(changes: string | null): string {
-  if (!changes) return '';
+const KEY_LABELS: Record<string, string> = {
+  folio: 'Folio',
+  proveedor: 'Proveedor',
+  motivo: 'Motivo',
+  reason: 'Motivo',
+  username: 'Usuario',
+  code: 'Clave',
+  name: 'Nombre',
+  employeeNumber: 'No. Empleado',
+};
+
+function extractDetailPairs(changes: string | null): { key: string; value: string }[] {
+  if (!changes) return [];
   return changes
     .split(',')
-    .filter(part => !part.startsWith('actor='))
-    .join(',');
+    .filter(part => !part.startsWith('actor=') && part.includes('='))
+    .map(part => {
+      const idx = part.indexOf('=');
+      const key = part.slice(0, idx).trim();
+      const value = part.slice(idx + 1).trim();
+      return { key: KEY_LABELS[key] ?? key, value };
+    });
 }
 
 function exportTxt(events: AuditEvent[]) {
   const lines = events.map(e => {
     const date = formatDateTime(e.occurredAt);
     const actor = extractActor(e.changes);
-    const detail = extractDetail(e.changes);
+    const detail = extractDetailPairs(e.changes).map(p => `${p.key}: ${p.value}`).join(' | ');
     return `[${date}] ${actor} | ${e.action} | ${e.entityType} | ${detail}`;
   });
   const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
@@ -68,11 +84,11 @@ export function AuditPage() {
     queryKey: ['audit', page, action, entityType, from, to],
     queryFn: () => auditApi.search({
       page,
-      size: 50,
-      action:     action     || undefined,
+      size: 20,
+      action: action || undefined,
       entityType: entityType || undefined,
-      from:       from       || undefined,
-      to:         to         || undefined,
+      from: from || undefined,
+      to: to || undefined,
     }),
   });
 
@@ -150,10 +166,8 @@ export function AuditPage() {
 
           {hasFilters && (
             <div className="flex items-end">
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
-                <FilterX className="h-4 w-4" />
-                Limpiar filtros
-              </Button>
+              <button onClick={clearFilters} className="flex items-center gap-1.5 border border-gray-400 bg-gray-100 hover:bg-gray-200 shadow-xl px-1 py-1 rounded-md">
+                <FilterX className="text-blue-500 h-4 w-4" /> Limpiar filtros</button>
             </div>
           )}
         </div>
@@ -199,8 +213,17 @@ export function AuditPage() {
                         {e.entityType}
                       </span>
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3 text-xs text-gray-500">
-                      {extractDetail(e.changes) || '—'}
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        {extractDetailPairs(e.changes).length === 0 ? (
+                          <span className="text-xs text-gray-400">—</span>
+                        ) : extractDetailPairs(e.changes).map(({ key, value }) => (
+                          <span key={key} className="inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
+                            <span className="font-medium text-gray-500">{key}:</span>
+                            {value}
+                          </span>
+                        ))}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -212,29 +235,26 @@ export function AuditPage() {
         {/* Paginación */}
         {data && (
           <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>
-              Página {page + 1} de {data.totalPages || 1} · {data.totalElements} eventos totales
-            </span>
-            {data.totalPages > 1 && (
-              <div className="flex gap-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={page === 0}
-                  onClick={() => setPage(p => p - 1)}
-                >
-                  Anterior
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={page >= data.totalPages - 1}
-                  onClick={() => setPage(p => p + 1)}
-                >
-                  Siguiente
-                </Button>
-              </div>
-            )}
+            <span>{data.totalElements} eventos</span>
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page === 0}
+                onClick={() => setPage(p => p - 1)}
+              >
+                Anterior
+              </Button>
+              <span className="px-2 py-1">{page + 1} / {data.totalPages || 1}</span>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page >= (data.totalPages - 1)}
+                onClick={() => setPage(p => p + 1)}
+              >
+                Siguiente
+              </Button>
+            </div>
           </div>
         )}
       </div>

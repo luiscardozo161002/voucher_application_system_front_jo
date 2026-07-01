@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/entities/auth.store';
 import { LoginForm } from '@/features/auth/login/LoginForm';
-import Logo from '/logo_login.png';
+import Logo from '/logo.png';
 
 export function LoginPage() {
   const isAuthenticated = useAuthStore(s => s.isAuthenticated);
@@ -21,13 +21,13 @@ export function LoginPage() {
           <motion.img
             src={Logo}
             alt="Logo"
-            className="mx-auto mt-4 h-38 w-28"
+            className="mx-auto mt-4 h-38 w-38"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.1, duration: 0.3 }}
           />
           <h1 className="text-xl font-semibold text-gray-900 mt-4">Sistema de Solicitudes</h1>
-          <p className="mt-1 text-sm text-gray-500">Sociedad Cooperativa de Producción de Servicios Juárez SCL.</p>
+          <p className="mt-1 text-sm text-gray-500">Juárez de Oriente S.A. de C.V.</p>
         </div>
         <LoginForm />
       </motion.div>
