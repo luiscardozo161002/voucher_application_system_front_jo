@@ -52,4 +52,8 @@ export const userApi = {
       body: JSON.stringify(input),
     });
   },
+
+  delete(id: string): Promise<void> {
+    return apiClient(ENDPOINTS.users.byId(id), { method: 'DELETE' });
+  },
 };

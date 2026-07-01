@@ -5,8 +5,9 @@ import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, Pencil } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { userApi, type AppUser } from '@/entities/user.api';
+import { useAuthStore } from '@/entities/auth.store';
 import { Button } from '@/shared/ui/button/Button';
 import { Input } from '@/shared/ui/input/Input';
 import { FormField } from '@/shared/ui/form';
@@ -30,9 +31,11 @@ type CreateForm = z.infer<typeof createSchema>;
 
 export function UsersPage() {
   const qc = useQueryClient();
+  const currentUserId = useAuthStore(s => s.user?.id);
   const [page] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AppUser | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AppUser | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['users', page],
@@ -56,6 +59,12 @@ export function UsersPage() {
     mutationFn: ({ id, data }: { id: string; data: Parameters<typeof userApi.update>[1] }) => userApi.update(id, data),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('Usuario actualizado'); closeDialog(); },
     onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Error'),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => userApi.delete(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); toast.success('Usuario eliminado'); setDeleteTarget(null); },
+    onError: (e) => { toast.error(e instanceof ApiError ? e.message : 'Error'); setDeleteTarget(null); },
   });
 
   function openCreate() { reset({ username: '', password: '', displayName: '', phone: '', roles: ['CAPTURISTA'] }); setEditing(null); setDialogOpen(true); }
@@ -111,14 +120,25 @@ export function UsersPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <button onClick={() => updateMutation.mutate({ id: u.id, data: { active: !u.active } })} >
+                      {u.id === currentUserId ? (
                         <Badge variant={u.active ? 'success' : 'default'}>{u.active ? 'Activo' : 'Inactivo'}</Badge>
-                      </button>
+                      ) : (
+                        <button onClick={() => updateMutation.mutate({ id: u.id, data: { active: !u.active } })}>
+                          <Badge variant={u.active ? 'success' : 'default'}>{u.active ? 'Activo' : 'Inactivo'}</Badge>
+                        </button>
+                      )}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <button onClick={() => openEdit(u)} className="text-gray-400 hover:text-gray-700 rounded-full p-1.5 text-xs border-gray-400 border bg-gray-100 hover:bg-gray-200 hover:shadow-xl">
-                        <Pencil className="h-6 w-6" />
-                      </button>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => openEdit(u)} className="text-gray-400 hover:text-gray-700 rounded-full p-1.5 border border-gray-400 bg-gray-100 hover:bg-gray-200 hover:shadow-xl">
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        {u.id !== currentUserId && (
+                          <button onClick={() => setDeleteTarget(u)} className="text-red-400 hover:text-red-700 rounded-full p-1.5 border border-red-300 bg-red-50 hover:bg-red-100 hover:shadow-xl">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -126,6 +146,26 @@ export function UsersPage() {
             </table>
           )}
         </div>
+
+        <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Eliminar usuario">
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              ¿Estás seguro de que deseas eliminar al usuario <span className="font-semibold text-gray-900">{deleteTarget?.displayName}</span> ({deleteTarget?.username})?
+              Esta acción no se puede deshacer.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)}>Cancelar</Button>
+              <Button
+                type="button"
+                variant="danger"
+                loading={deleteMutation.isPending}
+                onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+              >
+                Eliminar
+              </Button>
+            </div>
+          </div>
+        </Dialog>
 
         <Dialog open={dialogOpen} onClose={closeDialog} title={editing ? 'Editar usuario' : 'Nuevo usuario'}>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
