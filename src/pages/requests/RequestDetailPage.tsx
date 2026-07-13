@@ -49,12 +49,12 @@ export function RequestDetailPage() {
   });
   const { data: suppliers } = useQuery({
     queryKey: ['suppliers-all'],
-    queryFn: () => supplierApi.search({ active: true, size: 200 }),
+    queryFn: () => supplierApi.search({ active: true, size: 500 }),
     staleTime: 1000 * 60 * 5,
   });
   const { data: workers } = useQuery({
     queryKey: ['workers-all'],
-    queryFn: () => workerApi.search({ active: true, size: 200 }),
+    queryFn: () => workerApi.search({ active: true, size: 500 }),
     staleTime: 1000 * 60 * 5,
   });
 
