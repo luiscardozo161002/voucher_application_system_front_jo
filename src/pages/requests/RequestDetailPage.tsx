@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Controller } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +25,7 @@ import { EditRequestDialog } from './components/EditRequestDialog';
 import { PdfPreview } from './components/PdfPreview';
 import { i18n } from '@/shared/i18n';
 import { FormSelect, FormTextarea } from '@/shared/ui/form';
+import { SearchableSelect } from '@/shared/ui/form/SearchableSelect';
 
 
 
@@ -130,30 +132,57 @@ export function RequestDetailPage() {
             <h2 className="text-sm font-semibold text-gray-700">Datos generales</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormSelect
-                label="Proveedor"
-                placeholder="Seleccionar proveedor..."
-                error={newForm.formState.errors.supplierId?.message}
-                {...newForm.register('supplierId')}
-              >
-                {suppliers?.content.map(s => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
-              </FormSelect>
+              <Controller
+                control={newForm.control}
+                name="supplierId"
+                render={({ field }) => (
+                  <SearchableSelect
+                    label="Proveedor"
+                    placeholder="Seleccionar proveedor..."
+                    error={newForm.formState.errors.supplierId?.message}
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    options={(suppliers?.content ?? []).map(s => ({
+                      value: s.id,
+                      label: `${s.code} — ${s.name}`,
+                    }))}
+                  />
+                )}
+              />
 
-              <FormSelect
-                label="Solicitante"
-                placeholder="Seleccionar trabajador..."
-                {...newForm.register('solicitanteId')}
-              >
-                {workers?.content.map(w => <option key={w.id} value={w.id}>{w.name} — {w.workerType}</option>)}
-              </FormSelect>
+              <Controller
+                control={newForm.control}
+                name="solicitanteId"
+                render={({ field }) => (
+                  <SearchableSelect
+                    label="Solicitante"
+                    placeholder="Seleccionar trabajador..."
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    options={(workers?.content ?? []).map(w => ({
+                      value: w.id,
+                      label: `${w.name} — ${w.workerType}`,
+                    }))}
+                  />
+                )}
+              />
 
-              <FormSelect
-                label="Autoriza"
-                placeholder="Seleccionar autorizador..."
-                {...newForm.register('authorizer')}
-              >
-                {(settings?.authorizers ?? []).map(a => <option key={a} value={a}>{a}</option>)}
-              </FormSelect>
+              <Controller
+                control={newForm.control}
+                name="authorizer"
+                render={({ field }) => (
+                  <SearchableSelect
+                    label="Autoriza"
+                    placeholder="Seleccionar autorizador..."
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    options={(settings?.authorizers ?? []).map(a => ({
+                      value: a,
+                      label: a,
+                    }))}
+                  />
+                )}
+              />
             </div>
 
             <FormTextarea
