@@ -37,7 +37,7 @@ export function PdfPreview({ url, folioFormatted, filename, onClose }: Props) {
           </Button>
         </div>
       </div>
-      <iframe ref={iframeRef} src={url} title="Vista previa del pedido" className="flex-1 w-full border-0" />
+      <iframe ref={iframeRef} src={url} title="Vista previa del pedido" className="flex-1 w-full border-0" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals" />
     </div>
   );
 }

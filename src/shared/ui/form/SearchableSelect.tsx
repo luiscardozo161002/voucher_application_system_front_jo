@@ -54,7 +54,8 @@ export function SearchableSelect({
   // Enfocar el input de búsqueda al abrir
   useEffect(() => {
     if (open) {
-      setTimeout(() => searchRef.current?.focus(), 50);
+      const id = setTimeout(() => searchRef.current?.focus(), 50);
+      return () => clearTimeout(id);
     }
   }, [open]);
 
