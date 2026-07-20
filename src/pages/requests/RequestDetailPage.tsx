@@ -26,7 +26,7 @@ import { ItemDialog } from './components/ItemDialog';
 import { EditRequestDialog } from './components/EditRequestDialog';
 import { PdfPreview } from './components/PdfPreview';
 import { i18n } from '@/shared/i18n';
-import { FormSelect, FormTextarea } from '@/shared/ui/form';
+import { FormTextarea } from '@/shared/ui/form';
 import { SearchableSelect } from '@/shared/ui/form/SearchableSelect';
 
 

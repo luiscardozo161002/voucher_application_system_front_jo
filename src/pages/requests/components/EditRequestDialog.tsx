@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Dialog }       from '@/shared/ui/dialog/Dialog';
 import { Button }       from '@/shared/ui/button/Button';
 import { SearchableSelect } from '@/shared/ui/form/SearchableSelect';
@@ -19,7 +20,11 @@ interface Props {
 }
 
 export function EditRequestDialog({ open, onClose, onSubmit, isPending, request, authorizers, suppliers }: Props) {
-  const { control, register, handleSubmit, reset, formState: { errors } } = useForm<EditRequestFullForm>({
+  const { control, register, handleSubmit, reset, formState: { errors } } = useForm<
+    z.input<typeof editRequestFullSchema>,
+    unknown,
+    EditRequestFullForm
+  >({
     resolver: zodResolver(editRequestFullSchema),
   });
 
