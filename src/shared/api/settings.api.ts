@@ -3,6 +3,12 @@ import { ENDPOINTS } from './endpoints';
 
 export interface AppSettings {
   companyName: string;
+  companyAddress: string;
+  companyCityLine: string;
+  companyPostalCode: string;
+  companyRfc: string;
+  companyPhone: string;
+  companyExtension: string;
   authorizers: string[];
 }
 

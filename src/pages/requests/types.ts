@@ -23,6 +23,23 @@ export const requestSchema = z.object({
 });
 export type RequestForm = z.infer<typeof requestSchema>;
 
+export const editItemSchema = z.object({
+  id:          z.string(),
+  description: z.string().min(1, 'La descripción es obligatoria'),
+  quantity:    z.coerce.number().optional(),
+  unit:        z.string().optional(),
+  unitCost:    z.coerce.number().optional(),
+});
+export type EditItemForm = z.infer<typeof editItemSchema>;
+
+export const editRequestFullSchema = z.object({
+  supplierId:  z.string().optional(),
+  destination: z.string().optional(),
+  authorizer:  z.string().optional(),
+  items:       z.array(editItemSchema),
+});
+export type EditRequestFullForm = z.infer<typeof editRequestFullSchema>;
+
 /** Schema del formulario de nueva solicitud (con artículos inline). */
 export const newRequestSchema = requestSchema.extend({
   items: z.array(itemSchema).min(1, 'Agrega al menos un artículo'),

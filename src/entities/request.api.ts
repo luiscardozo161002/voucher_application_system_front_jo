@@ -1,6 +1,5 @@
-import { apiClient, getAccessToken } from '@/shared/api/client';
+import { apiClient } from '@/shared/api/client';
 import { ENDPOINTS } from '@/shared/api/endpoints';
-import { env } from '@/shared/config/env';
 import { buildParams } from '@/shared/api/params';
 import type { PageResult, RequestStatus } from '@/shared/types/api';
 
@@ -151,18 +150,4 @@ export const requestApi = {
     return apiClient(ENDPOINTS.requests.deleteTrashAll, { method: 'DELETE' });
   },
 
-  async downloadPdf(id: string): Promise<Blob> {
-    const token = getAccessToken();
-
-    const response = await fetch(`${env.apiBaseUrl}${ENDPOINTS.requests.pdf(id)}`, {
-      credentials: 'include',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-
-    if (!response.ok) {
-      throw new Error('Error al descargar el PDF');
-    }
-
-    return response.blob();
-  },
 };

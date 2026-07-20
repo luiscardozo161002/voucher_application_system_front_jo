@@ -30,6 +30,9 @@ export function LoginPage() {
           <p className="mt-1 text-sm text-gray-500">Juárez de Oriente S.A. de C.V.</p>
         </div>
         <LoginForm />
+        <div className="mt-2 text-center">
+          <span className="text-xs text-gray-500">© {new Date().getFullYear()} Juárez de Oriente S.A. de C.V. Todos los derechos reservados.</span>
+        </div>
       </motion.div>
     </div>
   );

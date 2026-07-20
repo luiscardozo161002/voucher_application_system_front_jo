@@ -38,7 +38,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 border-2 border-gray-200 rounded-lg p-4">
       <Input
         label="Usuario"
         placeholder="admin"

@@ -33,7 +33,6 @@ export const ENDPOINTS = {
     restore:       (id: string) => `/requests/${id}/restore`,
     delete:        (id: string) => `/requests/${id}`,
     deleteTrashAll: '/requests/trash/all',
-    pdf:          (id: string) => `/requests/${id}/pdf`,
     documents:    (id: string) => `/requests/${id}/documents`,
   },
 

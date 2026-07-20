@@ -1,4 +1,6 @@
 ﻿import { useState } from 'react';
+import { pdf } from '@react-pdf/renderer';
+import { SolicitudPdf } from '@/shared/pdf/SolicitudPdf';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Controller } from 'react-hook-form';
@@ -18,7 +20,7 @@ import { Skeleton } from '@/shared/ui/skeleton/Skeleton';
 import { formatDateTime, formatCurrency } from '@/shared/lib/formatters';
 import { env } from '@/shared/config/env';
 import { REQUEST_STATUS_VARIANT, REQUEST_STATUS_LABEL } from '@/shared/constants/requestStatus';
-import { newRequestSchema, type NewRequestForm, type NewRequestInput } from './types';
+import { newRequestSchema, type NewRequestForm, type NewRequestInput, type EditRequestFullForm } from './types';
 import { useRequestDetail } from './hooks/useRequestDetail';
 import { ItemDialog } from './components/ItemDialog';
 import { EditRequestDialog } from './components/EditRequestDialog';
@@ -93,14 +95,75 @@ export function RequestDetailPage() {
     onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Error'),
   });
 
+  // --- Guardar solicitud + artículos en paralelo ---
+  async function handleEditSubmit(data: EditRequestFullForm) {
+    try {
+      await Promise.all([
+        requestApi.update(id!, {
+          supplierId:  data.supplierId,
+          authorizer:  data.authorizer,
+          destination: data.destination,
+        }),
+        ...data.items.map(item =>
+          requestApi.updateItem(id!, item.id, {
+            description: item.description,
+            quantity:    item.quantity,
+            unit:        item.unit,
+            unitCost:    item.unitCost,
+          })
+        ),
+      ]);
+      qc.invalidateQueries({ queryKey: ['request', id] });
+      toast.success('Solicitud actualizada');
+      setEditOpen(false);
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'Error al guardar');
+    }
+  }
+
   // --- PDF ---
   async function openPdf() {
+    if (!request || !settings) return;
     setPdfLoading(true);
     try {
-      const blob = await requestApi.downloadPdf(id!);
+      const supplier = suppliers?.content.find(s => s.id === request.supplierId);
+      const solicitante = workers?.content.find(w => w.id === request.solicitanteId)?.name ?? null;
+
+      const fecha = request.issuedAt
+        ? new Date(request.issuedAt).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' })
+        : new Date().toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      const blob = await pdf(
+        <SolicitudPdf
+          folio={request.folioFormatted ?? String(request.folio ?? '')}
+          fecha={fecha}
+          proveedor={supplier?.name ?? ''}
+          destino={request.destination}
+          autorizador={request.authorizer}
+          solicitante={solicitante}
+          items={request.items.map(item => ({
+            description: item.description,
+            quantity:    item.quantity,
+            unit:        item.unit,
+            unitCost:    item.unitCost,
+            total:       item.total,
+            workerName:  workers?.content.find(w => w.id === item.workerId)?.name ?? null,
+          }))}
+          empresa={{
+            name:       settings.companyName,
+            address:    settings.companyAddress,
+            cityLine:   settings.companyCityLine,
+            postalCode: settings.companyPostalCode,
+            rfc:        settings.companyRfc,
+            phone:      settings.companyPhone,
+            extension:  settings.companyExtension,
+          }}
+        />
+      ).toBlob();
+
       setPdfUrl(URL.createObjectURL(blob));
     } catch {
-      toast.error('Error al cargar el PDF');
+      toast.error('Error al generar el PDF');
     } finally {
       setPdfLoading(false);
     }
@@ -267,9 +330,52 @@ export function RequestDetailPage() {
   // ---- Loading / not found -------------------------------
   // ========================================================
   if (isLoading) return (
-    <div className="space-y-3">
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-48 w-full" />
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-5 w-5" />
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+            <Skeleton className="h-3.5 w-40" />
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-8 w-24 rounded-md" />
+          <Skeleton className="h-8 w-24 rounded-md" />
+        </div>
+      </div>
+      {/* Info card */}
+      <div className="rounded-lg border border-gray-200 p-4 space-y-3">
+        <div className="grid grid-cols-2 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-1">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-4 w-40" />
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Items table */}
+      <div className="rounded-lg border border-gray-200 overflow-hidden">
+        <div className="flex items-center justify-between p-3 border-b border-gray-100">
+          <Skeleton className="h-4 w-24" />
+        </div>
+        <div className="divide-y divide-gray-100">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex gap-4 px-4 py-3">
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
   if (!request) return <p className="text-sm text-gray-500">Solicitud no encontrada.</p>;
@@ -365,7 +471,6 @@ export function RequestDetailPage() {
                     <th className="px-4 py-2 text-left">Unidad</th>
                     <th className="px-4 py-2 text-right">C. Unitario</th>
                     <th className="px-4 py-2 text-right">Total</th>
-                    <th className="px-4 py-2 text-right">Acciones</th>
                     {(isDraft || isIssued) && <th className="px-4 py-2 w-10" />}
                   </tr>
                 </thead>
@@ -384,16 +489,10 @@ export function RequestDetailPage() {
                       </td>
                       {(isDraft || isIssued) && (
                         <td className="px-4 py-2 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <button onClick={() => setEditItemTarget(item)}
-                              className="text-gray-400 hover:text-gray-700" title={i18n.requests.editArticle}>
-                              <Pencil className="h-5 w-5" />
-                            </button>
-                            <button onClick={() => setRemoveItemTarget(item)}
-                              className="text-gray-400 hover:text-red-500" title={i18n.requests.deleteArticle}>
-                              <Trash2 className="h-5 w-5" />
-                            </button>
-                          </div>
+                          <button onClick={() => setRemoveItemTarget(item)}
+                            className="text-gray-400 hover:text-red-500" title={i18n.requests.deleteArticle}>
+                            <Trash2 className="h-5 w-5" />
+                          </button>
                         </td>
                       )}
                     </tr>
@@ -438,11 +537,11 @@ export function RequestDetailPage() {
         <EditRequestDialog
           open={editOpen}
           onClose={() => setEditOpen(false)}
-          onSubmit={(data) => { mutations.update.mutate(data, { onSuccess: () => setEditOpen(false) }); }}
-          isPending={mutations.update.isPending}
+          onSubmit={handleEditSubmit}
+          isPending={false}
           request={request}
-          suppliers={suppliers?.content ?? []}
           authorizers={settings?.authorizers ?? []}
+          suppliers={suppliers?.content ?? []}
         />
 
         {/* Confirmar eliminar articulo */}
@@ -483,7 +582,11 @@ export function RequestDetailPage() {
         <PdfPreview
           url={pdfUrl}
           folioFormatted={request.folioFormatted}
-          filename={`solicitud-${request.folioFormatted ?? id}.pdf`}
+          filename={(() => {
+            const d = new Date();
+            const stamp = `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+            return `solicitud-${request.folioFormatted ?? id}-${stamp}.pdf`;
+          })()}
           onClose={closePdf}
         />
       )}

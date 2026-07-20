@@ -7,6 +7,14 @@ export interface ExportColumn {
   key: string;
 }
 
+function todayStamp() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+}
+
 export function exportToExcel(
   rows: Record<string, unknown>[],
   columns: ExportColumn[],
@@ -18,7 +26,7 @@ export function exportToExcel(
   const ws = XLSX.utils.json_to_sheet(data);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Datos');
-  XLSX.writeFile(wb, `${filename}.xlsx`);
+  XLSX.writeFile(wb, `${filename}-${todayStamp()}.xlsx`);
 }
 
 export function exportToPdf(
@@ -65,5 +73,5 @@ export function exportToPdf(
     margin: { left: 14, right: 14 },
   });
 
-  doc.save(`${filename}.pdf`);
+  doc.save(`${filename}-${todayStamp()}.pdf`);
 }
