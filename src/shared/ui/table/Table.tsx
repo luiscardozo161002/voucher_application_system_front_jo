@@ -62,6 +62,8 @@ export function DataTable<T>({
               <tr
                 key={keyExtractor(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={onRowClick ? (e) => { if (e.key === 'Enter') onRowClick(row); } : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
                 className={`hover:bg-gray-50 ${onRowClick ? 'cursor-pointer' : ''}`}
               >
                 {columns.map(col => (

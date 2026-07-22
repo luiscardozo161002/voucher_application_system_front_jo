@@ -2,7 +2,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { requestApi } from '@/entities/request.api';
 import { PageTransition } from '@/shared/ui/motion/PageTransition';
@@ -111,7 +111,7 @@ export function TrashPage() {
               <thead className="border-b border-gray-200 bg-gray-50 text-xs font-medium uppercase text-gray-500">
                 <tr>
                   <th className="px-3 py-3">
-                    <input type="checkbox" checked={allSelected} onChange={toggleAll}
+                    <input type="checkbox" aria-label="Seleccionar todo" checked={allSelected} onChange={toggleAll}
                       className="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-400" />
                   </th>
                   <th className="px-4 py-3 text-left">Folio</th>
@@ -123,23 +123,24 @@ export function TrashPage() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {data.content.map((r, i) => (
-                  <motion.tr
+                  <m.tr
                     key={r.id}
-                    className={`hover:bg-gray-50 ${selected.has(r.id) ? 'bg-blue-50' : ''}`}
+                    className={`cursor-pointer hover:bg-gray-50 ${selected.has(r.id) ? 'bg-blue-50' : ''}`}
+                    onClick={() => navigate(`/app/requests/${r.id}`)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/app/requests/${r.id}`); }}
+                    tabIndex={0}
                     initial={{ opacity: 0, x: -6 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.04, duration: 0.15 }}
                   >
                     <td className="px-3 py-3 text-center" onClick={e => e.stopPropagation()}>
-                      <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleOne(r.id)}
+                      <input type="checkbox" aria-label={`Seleccionar ${r.folioFormatted ?? 'borrador'}`} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)}
                         className="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-400" />
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs font-medium text-gray-600 cursor-pointer"
-                      onClick={() => navigate(`/app/requests/${r.id}`)}>
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-gray-600">
                       {r.folioFormatted ?? <span className="font-sans text-gray-400 italic">Sin folio</span>}
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3 text-gray-700 cursor-pointer"
-                      onClick={() => navigate(`/app/requests/${r.id}`)}>
+                    <td className="max-w-xs truncate px-4 py-3 text-gray-700">
                       {r.destination}
                     </td>
                     <td className="max-w-[160px] truncate px-4 py-3 text-red-600 text-xs">{r.cancellationReason ?? i18n.common.empty}</td>
@@ -148,19 +149,19 @@ export function TrashPage() {
                     </td>
                     <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1">
-                        <button onClick={() => restore.mutate(r.id)}
+                        <button type="button" onClick={() => restore.mutate(r.id)}
                           className="text-gray-400 hover:text-gray-700 rounded-full p-1.5 text-xs border-gray-400 border bg-gray-100 hover:bg-gray-200 hover:shadow-xl"
                           title="Restaurar">
                           <RotateCcw className="h-6 w-6" />
                         </button>
-                        <button onClick={() => setDeleteTarget(r)}
+                        <button type="button" onClick={() => setDeleteTarget(r)}
                           className="text-red-400 hover:text-red-500 rounded-full p-1.5 text-xs border-red-400 border bg-red-100 hover:bg-red-200 hover:shadow-xl"
                           title="Eliminar definitivamente">
                           <Trash2 className="h-6 w-6" />
                         </button>
                       </div>
                     </td>
-                  </motion.tr>
+                  </m.tr>
                 ))}
               </tbody>
             </table>

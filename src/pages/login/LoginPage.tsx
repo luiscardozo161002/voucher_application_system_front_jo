@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/entities/auth.store';
 import { LoginForm } from '@/features/auth/login/LoginForm';
@@ -11,14 +11,14 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <motion.div
+      <m.div
         className="w-full max-w-md rounded-sm p-8"
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
       >
         <div className="mb-6 text-center">
-          <motion.img
+          <m.img
             src={Logo}
             alt="Logo"
             className="mx-auto mt-4 h-38 w-38"
@@ -33,7 +33,7 @@ export function LoginPage() {
         <div className="mt-2 text-center">
           <span className="text-xs text-gray-500">© {new Date().getFullYear()} Juárez de Oriente S.A. de C.V. Todos los derechos reservados.</span>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

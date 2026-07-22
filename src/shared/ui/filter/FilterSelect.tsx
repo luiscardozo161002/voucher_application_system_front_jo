@@ -6,11 +6,13 @@ interface FilterSelectProps {
   disabled?: boolean;
   children: ReactNode;
   className?: string;
+  'aria-label'?: string;
 }
 
-export function FilterSelect({ value, onChange, disabled, children, className }: FilterSelectProps) {
+export function FilterSelect({ value, onChange, disabled, children, className, 'aria-label': ariaLabel }: FilterSelectProps) {
   return (
     <select
+      aria-label={ariaLabel}
       value={value}
       onChange={e => onChange(e.target.value)}
       disabled={disabled}

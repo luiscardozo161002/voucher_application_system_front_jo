@@ -142,6 +142,7 @@ export function SuppliersPage() {
             disabled={!hasAnyRecords}
           />
           <FilterSelect
+            aria-label="Filtrar por estado"
             value={activeFilter}
             onChange={v => { setActiveFilter(v as typeof activeFilter); setPage(0); }}
             disabled={!hasAnyRecords}

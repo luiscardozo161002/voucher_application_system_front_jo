@@ -1,7 +1,7 @@
 ﻿import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
-import { FileText, Send, XCircle, Clock } from 'lucide-react';
+import { m } from 'framer-motion';
+import { Send, XCircle, Clock } from 'lucide-react';
 import { PageTransition } from '@/shared/ui/motion/PageTransition';
 import { useAuthStore } from '@/entities/auth.store';
 import { requestApi } from '@/entities/request.api';
@@ -26,14 +26,6 @@ export function DashboardPage() {
   const isAdmin = hasRole('ADMIN', 'AUDITOR');
 
   const cards = [
-    {
-      label:  'Borradores',
-      value:  stats?.borradores ?? 0,
-      icon:   FileText,
-      color:  'text-gray-500',
-      bg:     'bg-gray-50',
-      border: 'border-gray-200',
-    },
     {
       label:  'Emitidas',
       value:  stats?.emitidas ?? 0,
@@ -68,9 +60,9 @@ export function DashboardPage() {
         </div>
 
         {/* Tarjetas de conteo */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {cards.map(({ label, value, icon: Icon, color, bg, border }, i) => (
-            <motion.div
+            <m.div
               key={label}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -86,7 +78,7 @@ export function DashboardPage() {
                   : <p className="text-2xl font-bold text-gray-900">{value}</p>}
                 <p className="text-sm text-gray-500">{label}</p>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
 
@@ -115,17 +107,20 @@ export function DashboardPage() {
           ) : (
             <ul className="divide-y divide-gray-100">
               {stats.recent.map((r, i) => (
-                <motion.li
+                <m.li
                   key={r.id}
                   initial={{ opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.2 + i * 0.05, duration: 0.15 }}
                   className="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => navigate(`/app/requests/${r.id}`)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/app/requests/${r.id}`); } }}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="font-mono text-xs font-medium text-gray-700 shrink-0">
-                      {r.folioFormatted ?? 'BORRADOR'}
+                      {r.folioFormatted}
                     </span>
                     <span className="truncate text-sm text-gray-600">{r.destination}</span>
                   </div>
@@ -137,7 +132,7 @@ export function DashboardPage() {
                       {REQUEST_STATUS_LABEL[r.status]}
                     </Badge>
                   </div>
-                </motion.li>
+                </m.li>
               ))}
             </ul>
           )}

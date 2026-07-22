@@ -26,6 +26,7 @@ export function ExportButtons({ fetchAll, columns, title, filename }: Props) {
   return (
     <div className="flex items-center gap-1">
       <button
+        type="button"
         onClick={() => handleExport('excel')}
         disabled={!!loading}
         title="Exportar Excel"
@@ -35,6 +36,7 @@ export function ExportButtons({ fetchAll, columns, title, filename }: Props) {
         {loading === 'excel' ? '...' : 'Excel'}
       </button>
       <button
+        type="button"
         onClick={() => handleExport('pdf')}
         disabled={!!loading}
         title="Exportar PDF"

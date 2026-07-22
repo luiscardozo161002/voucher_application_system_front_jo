@@ -39,7 +39,6 @@ export function SearchableSelect({
     o.label.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Cerrar al hacer click afuera
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -51,7 +50,6 @@ export function SearchableSelect({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Enfocar el input de búsqueda al abrir
   useEffect(() => {
     if (open) {
       const id = setTimeout(() => searchRef.current?.focus(), 50);
@@ -90,8 +88,8 @@ export function SearchableSelect({
           aria-expanded={open}
           aria-controls={listId}
         >
-          <span className={cn('truncate', !selected && 'text-gray-400')}>
-            {selected ? selected.label : placeholder}
+          <span className={cn('truncate', !selected && !value && 'text-gray-400')}>
+            {selected ? selected.label : (value || placeholder)}
           </span>
           <div className="flex items-center gap-1 shrink-0">
             {selected && (

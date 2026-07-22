@@ -34,6 +34,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   hasRole(...roles) {
     const user = get().user;
     if (!user) return false;
-    return roles.some(r => user.roles.includes(r));
+    const roleSet = new Set(user.roles);
+    return roles.some(r => roleSet.has(r));
   },
 }));

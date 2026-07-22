@@ -20,7 +20,6 @@
     noArticles: 'Sin art\u00edculos. Agrega al menos uno antes de emitir.',
     autoAssignApplicant: 'Se asignar\u00e1 autom\u00e1ticamente a todos los art\u00edculos',
     cancellationReason: 'Motivo cancelaci\u00f3n',
-    deleteDraftPrompt: '\u00bfEliminar este borrador? Se mover\u00e1 a la Papelera y podr\u00e1s recuperarlo desde ah\u00ed.',
     deleteFolioPrompt: (folio: string | null) => `\u00bfEliminar el folio ${folio}? Se mover\u00e1 a la Papelera y podr\u00e1s recuperarlo desde ah\u00ed.`,
     deleteArticlePrompt: (description?: string) => `\u00bfEliminar "${description ?? ''}"?`,
   },

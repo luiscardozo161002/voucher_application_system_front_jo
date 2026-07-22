@@ -1,4 +1,4 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog } from '@/shared/ui/dialog/Dialog';
@@ -9,11 +9,10 @@ import { itemSchema, type ItemForm, type ItemInput } from '../types';
 import { i18n } from '@/shared/i18n';
 
 interface Props {
-  open: boolean;
-  onClose: () => void;
-  onSubmit: (data: ItemForm) => void;
-  isPending: boolean;
-  /** Si se pasa, estamos editando; si no, agregando */
+  open:        boolean;
+  onClose:     () => void;
+  onSubmit:    (data: ItemForm) => void;
+  isPending:   boolean;
   editTarget?: RequestItem | null;
 }
 
@@ -34,36 +33,27 @@ export function ItemDialog({ open, onClose, onSubmit, isPending, editTarget }: P
         unitCost:    editTarget.unitCost ?? undefined,
       });
     } else {
-      reset({ workerId: '' });
+      reset({ workerId: '', description: '', quantity: undefined, unit: '', unitCost: undefined });
     }
   }, [open, editTarget, reset]);
 
-  function handleClose() {
-    reset();
-    onClose();
-  }
+  function handleClose() { reset(); onClose(); }
 
   return (
     <Dialog open={open} onClose={handleClose} title={isEditing ? i18n.requests.editArticle : i18n.requests.addArticle}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
         <input type="hidden" {...register('workerId')} />
-        <Input
-          label={i18n.requests.description}
-          {...register('description')}
-          error={errors.description?.message}
-        />
+        <Input label={i18n.requests.description} {...register('description')} error={errors.description?.message} />
 
         <div className="grid grid-cols-3 gap-2">
-          <Input label="Cantidad"      type="number" step="0.01" {...register('quantity')} />
-          <Input label="Unidad"        placeholder="PZA, GAL..." {...register('unit')} />
+          <Input label="Cantidad"       type="number" step="0.01" {...register('quantity')} />
+          <Input label="Unidad"         placeholder="PZA, GAL..." {...register('unit')} />
           <Input label="Costo unitario" type="number" step="0.01" {...register('unitCost')} />
         </div>
 
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="secondary" onClick={handleClose}>Cancelar</Button>
-          <Button type="submit" loading={isPending}>
-            {isEditing ? 'Guardar' : 'Agregar'}
-          </Button>
+          <Button type="submit" loading={isPending}>{isEditing ? 'Guardar' : 'Agregar'}</Button>
         </div>
       </form>
     </Dialog>

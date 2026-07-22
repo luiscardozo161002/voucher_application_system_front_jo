@@ -16,14 +16,6 @@ export interface AuthUser {
   roles: Role[];
 }
 
-export interface MeResponse {
-  id: string;
-  username: string;
-  displayName: string;
-  roles: Role[];
-  active: boolean;
-}
-
 export const authApi = {
   login(username: string, password: string): Promise<LoginResponse> {
     return apiClient(ENDPOINTS.auth.login, {
@@ -38,10 +30,6 @@ export const authApi = {
 
   logout(): Promise<void> {
     return apiClient(ENDPOINTS.auth.logout, { method: 'POST' });
-  },
-
-  me(): Promise<MeResponse> {
-    return apiClient(ENDPOINTS.auth.me);
   },
 
   changePassword(currentPassword: string, newPassword: string): Promise<void> {

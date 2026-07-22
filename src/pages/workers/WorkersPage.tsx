@@ -172,6 +172,7 @@ export function WorkersPage() {
             disabled={!hasAnyRecords}
           />
           <FilterSelect
+            aria-label="Filtrar por estado"
             value={activeFilter}
             onChange={v => { setActiveFilter(v as typeof activeFilter); setPage(0); }}
             disabled={!hasAnyRecords}
@@ -181,6 +182,7 @@ export function WorkersPage() {
             <option value="all">Todos</option>
           </FilterSelect>
           <FilterSelect
+            aria-label="Filtrar por tipo"
             value={typeFilter}
             onChange={v => { setTypeFilter(v as typeof typeFilter); setPage(0); }}
             disabled={!hasAnyRecords}

@@ -23,6 +23,7 @@ export function AppLayout() {
           <div
             className="fixed inset-0 z-30 bg-black/40 md:hidden"
             onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
           />
           <div className="fixed inset-y-0 left-0 z-40 md:hidden">
             <Sidebar onNavigate={() => setSidebarOpen(false)} />
@@ -34,6 +35,8 @@ export function AppLayout() {
         {/* Header with hamburger on mobile */}
         <header className="flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 md:px-6">
           <button
+            type="button"
+            aria-label={sidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
             className="flex md:hidden items-center justify-center rounded-md p-1.5 text-gray-600 hover:bg-gray-100"
             onClick={() => setSidebarOpen(v => !v)}
           >

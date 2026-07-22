@@ -23,9 +23,7 @@ export function SessionGuard({ children }: SessionGuardProps) {
       .then(res => {
         setSession(res.token, res.user);
       })
-      .catch(() => {
-        // Sin sesión activa — el usuario verá el login
-      })
+      .catch(() => {})
       .finally(() => {
         setChecking(false);
       });

@@ -1,4 +1,4 @@
-﻿import { motion } from 'framer-motion';
+﻿import { m } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -36,7 +36,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           {links.map(({ to, label, icon: Icon, roles }, i) => {
             if (roles && !hasRole(...roles)) return null;
             return (
-              <motion.li
+              <m.li
                 key={to}
                 initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -57,7 +57,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                   <Icon className="h-4 w-4 shrink-0" />
                   {label}
                 </NavLink>
-              </motion.li>
+              </m.li>
             );
           })}
         </ul>

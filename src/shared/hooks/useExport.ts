@@ -66,9 +66,6 @@ export function exportToPdf(
     alternateRowStyles: {
       fillColor: [255, 255, 255],
     },
-    columnStyles: {
-      // Distribuir columnas justificadas al ancho de la página
-    },
     tableWidth: 'auto',
     margin: { left: 14, right: 14 },
   });

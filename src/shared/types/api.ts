@@ -8,6 +8,6 @@ export interface PageResult<T> {
 
 export type Role = 'ADMIN' | 'CAPTURISTA' | 'AUTORIZADOR' | 'AUDITOR';
 
-export type RequestStatus = 'BORRADOR' | 'EMITIDA' | 'CANCELADA';
+export type RequestStatus = 'EMITIDA' | 'CANCELADA';
 
 export type WorkerType = 'SOCIO' | 'EVENTUAL';

@@ -58,6 +58,7 @@ export function Header() {
       </div>
 
       <button
+        type="button"
         onClick={() => { reset(); setPwOpen(true); }}
         className="flex items-center gap-1.5 px-2.5 py-2.5 text-sm text-black-500 border border-gray-400 bg-gray-100 hover:bg-gray-200 rounded-l-4xl shadow-xl"
         title="Cambiar contraseña"
@@ -67,6 +68,7 @@ export function Header() {
       </button>
 
       <button
+        type="button"
         onClick={handleLogout}
         className="flex items-center gap-1.5 px-2.5 py-2.5 text-sm text-500 border border-gray-400 bg-gray-100 hover:bg-gray-200 rounded-r-4xl shadow-xl"
         title="Cerrar sesión"

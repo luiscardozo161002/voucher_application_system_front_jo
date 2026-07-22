@@ -39,6 +39,7 @@ export function Input({ label, error, className, id, type, ...props }: InputProp
           <button
             type="button"
             tabIndex={-1}
+            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             onClick={() => setShowPassword(v => !v)}
             className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
           >

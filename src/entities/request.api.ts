@@ -54,9 +54,10 @@ export interface CreateRequestInput {
 }
 
 export interface UpdateRequestInput {
-  supplierId?: string;
-  destination?: string;
-  authorizer?: string;
+  supplierId?:    string;
+  solicitanteId?: string | null;
+  destination?:   string;
+  authorizer?:    string;
 }
 
 export interface AddItemInput {
@@ -123,12 +124,8 @@ export const requestApi = {
     });
   },
 
-  stats(): Promise<{ borradores: number; emitidas: number; canceladas: number; recent: Request[] }> {
+  stats(): Promise<{ emitidas: number; canceladas: number; recent: Request[] }> {
     return apiClient(ENDPOINTS.requests.stats);
-  },
-
-  issue(id: string): Promise<Request> {
-    return apiClient(ENDPOINTS.requests.issue(id), { method: 'POST' });
   },
 
   cancel(id: string, reason: string): Promise<Request> {

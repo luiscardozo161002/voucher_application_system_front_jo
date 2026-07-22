@@ -121,8 +121,9 @@ export function AuditPage() {
         {/* Filtros */}
         <div className="flex flex-wrap gap-3 rounded-lg border border-gray-200 bg-white p-4">
           <div className="flex flex-col gap-1 min-w-[160px]">
-            <label className="text-xs font-medium text-gray-500">Acción</label>
+            <label htmlFor="audit-action" className="text-xs font-medium text-gray-500">Acción</label>
             <select
+              id="audit-action"
               value={action}
               onChange={e => { setAction(e.target.value); setPage(0); }}
               className="h-9 rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400"
@@ -133,8 +134,9 @@ export function AuditPage() {
           </div>
 
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-gray-500">Entidad</label>
+            <label htmlFor="audit-entity" className="text-xs font-medium text-gray-500">Entidad</label>
             <select
+              id="audit-entity"
               value={entityType}
               onChange={e => { setEntityType(e.target.value); setPage(0); }}
               className="h-9 rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400"
@@ -145,8 +147,9 @@ export function AuditPage() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500">Desde</label>
+            <label htmlFor="audit-from" className="text-xs font-medium text-gray-500">Desde</label>
             <input
+              id="audit-from"
               type="date"
               value={from}
               onChange={e => { setFrom(e.target.value); setPage(0); }}
@@ -155,8 +158,9 @@ export function AuditPage() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500">Hasta</label>
+            <label htmlFor="audit-to" className="text-xs font-medium text-gray-500">Hasta</label>
             <input
+              id="audit-to"
               type="date"
               value={to}
               onChange={e => { setTo(e.target.value); setPage(0); }}
@@ -166,7 +170,7 @@ export function AuditPage() {
 
           {hasFilters && (
             <div className="flex items-end">
-              <button onClick={clearFilters} className="flex items-center gap-1.5 border border-gray-400 bg-gray-100 hover:bg-gray-200 shadow-xl px-1 py-1 rounded-md">
+              <button type="button" onClick={clearFilters} className="flex items-center gap-1.5 border border-gray-400 bg-gray-100 hover:bg-gray-200 shadow-xl px-1 py-1 rounded-md">
                 <FilterX className="text-blue-500 h-4 w-4" /> Limpiar filtros</button>
             </div>
           )}
