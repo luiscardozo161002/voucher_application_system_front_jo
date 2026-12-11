@@ -165,7 +165,7 @@ interface SolicitudPdfProps {
   };
 }
 
-const LOGO = 'https://i.ibb.co/ZzGvDk0z/logo.png';
+const LOGO = 'https://i.ibb.co/9k6HMy0J/jo-oficial.png';
 function fmtMoney(n: number | null | undefined) {
   if (!n || n === 0) return '';
   return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
